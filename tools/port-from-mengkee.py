@@ -92,6 +92,10 @@ for name in ['DISH_CATALOG', 'MENU_PRICES', 'MENU_PV', 'SEED_VERSION']:
         y = block(bh, r'^const ' + name + r'\s*=')
         must(s[x[0]:x[1]] == bh[y[0]:y[1]], f'{name} 跟牛室不一样')
 
+# 明记 mk172：seed 不再带「Daily Total Amount」表尾合计假品项（isTotalRowName 在明记代码里）
+if 'items:items.filter(i=>!isTotalRowName(i.name))' not in s[s.index('function seed('):s.index('function seed(')+60000]:   # 牛室现在的 seed 里已经带这段就不用再加
+    s = sub1(s, 'return {_sv:SEED_VERSION,items,recipes', 'return {_sv:SEED_VERSION,items:items.filter(i=>!isTotalRowName(i.name)),recipes')
+
 # ---------- 3. Supabase / 推送 / 网址 ----------
 s = sub1(s, 'https://kmcdokwiyetlmsrdlgqw.supabase.co', 'https://cogxtzduusuzjumsdkxy.supabase.co', 2)
 s = re.sub(r'const SUPABASE_ANON_KEY = "[^"]+"', 'const SUPABASE_ANON_KEY = "sb_publishable_0BSR2rrDXtWGDc_5IgYJmw_4xveik9c"', s)
@@ -246,6 +250,42 @@ for src,dst in [('PUSH_DIGEST_SETUP.md','PUSH_DIGEST_SETUP.md'),('push-digest-cr
     os.makedirs(os.path.dirname(f'{BH}/{dst}') or BH,exist_ok=True)
     t=brand(roles(open(f'{MK}/{src}',encoding='utf-8').read()))
     open(f'{BH}/{dst}','w',encoding='utf-8').write(t)
+# 数据库规则（明记 store-lock.sql：erp_store 按岗位/分店上锁、订货单/调拨/账号把关、推送订阅、收据桶）
+# 只换岗位代号和分店编号；牛室专属的「创办人账号保护」在 bh-erp-upgrade.sql 的 erp_users 规则里，不受影响。
+sl = roles(open(f'{MK}/store-lock.sql', encoding='utf-8').read())
+sl = brand(sl)
+sl = sl.replace('b([1-9]|1[01])', 'b[0-9]+')
+sl = re.sub(r"outlet not in \('b1','b2'[^)]*\)", "outlet not in ('b1')", sl)
+assert 'hrmgr' not in sl and 'outletmgr' not in sl and 'ckmgr' not in sl, 'store-lock 里还有明记的岗位代号'
+sl_head = ("-- ⚠️ 本文件由 tools/port-from-mengkee.py 从明记 store-lock.sql 自动生成（岗位代号换成牛室的），不要手改；\n"
+           "--    牛室专属的「创办人账号保护」写在 bh-erp-upgrade.sql 的 erp_users 规则里。\n"
+           "-- 跑法：先跑过 bh-erp-upgrade.sql（它建邀请码/白名单函数/账号规则），再跑这份。可重复运行。\n")
+sl_clean = """-- ===== 先把这几张表上所有旧规则清掉（不管叫什么名字），下面再装新的 =====
+-- 为什么：多条规则之间是「或」的关系，只要有一条旧的宽松规则漏网，新规则就白做了（全新安装时旧版 supabase-schema.sql 留下的
+--        erp_store select/insert/update scoped 就是这样的例子）。erp_users 不在这里清（它的规则由 bh-erp-upgrade.sql 装）。
+do $$
+declare p record;
+begin
+  for p in select policyname from pg_policies where schemaname = 'public' and tablename = 'erp_store' loop
+    execute format('drop policy if exists %I on public.erp_store', p.policyname);
+  end loop;
+  if to_regclass('public.erp_push_subs') is not null then
+    for p in select policyname from pg_policies where schemaname = 'public' and tablename = 'erp_push_subs' loop
+      execute format('drop policy if exists %I on public.erp_push_subs', p.policyname);
+    end loop;
+  end if;
+  for p in select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname ilike '%receipt%' loop
+    execute format('drop policy if exists %I on storage.objects', p.policyname);
+  end loop;
+end $$;
+
+"""
+open(f'{BH}/bh-store-lock.sql', 'w', encoding='utf-8').write(sl_head + sl_clean + sl)
+for src, dst in [('push-schema.sql', 'push-schema.sql'), ('STORAGE_SETUP_MENGKEE.md', 'STORAGE_SETUP.md')]:
+    t = brand(roles(open(f'{MK}/{src}', encoding='utf-8').read()))
+    t = t.replace('store-lock.sql', 'bh-store-lock.sql')
+    open(f'{BH}/{dst}', 'w', encoding='utf-8').write(t)
+
 for p in ['supabase/functions','PUSH_DIGEST_SETUP.md','push-digest-cron.sql','AI_ASSISTANT_SETUP.md','INVOICE_OCR_SETUP.md','.github/workflows/notify-update.yml','.claude']:
     os.system(f"grep -rln 'mengkee\\|kmcdok\\|明记\\|hrmgr' {BH}/{p} 2>/dev/null")
 print('其他文件 OK')

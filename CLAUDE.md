@@ -29,16 +29,17 @@
 - 新增的（明记有的）：效期管理、温度检查、批量操作、跨店调拨申请制（`erpv2:req:*`）、中央订货表独立 key（`erpv2:ckorder`）、越南文/缅甸文（`i18n.js`）、一天四次打卡、各分店排行、通知中心、菜单工程等，详见明记仓库 CLAUDE.md。
 
 ### 版本 / 部署
-- **当前版本 `BUILD="1127b"`**（同步到明记 `1111mk162`，commit `f76d9ed`），`sw.js` 的 `SW_VERSION` 同步（脚本会一起改）。以后格式照旧 `MMDD` + 字母。
+- **当前版本 `BUILD="1129a"`**（同步到明记 `1111mk179`，commit `6a8dcf5`，2026-11-29），`sw.js` 的 `SW_VERSION` 同步（脚本会一起改）。以后格式照旧 `MMDD` + 字母。
 - GitHub Pages，**直接推 `main` 就上线**。牛室网址业主推测是 `https://beefhousesystem.github.io/BeefHouse_ERP_1.0/`，**还没确认**（推送函数的 `ALLOWED_ORIGINS` 和 `notify-update.yml` 都用这个）。
 - 流程：同步/改脚本 → 语法检查（`node --check sw.js i18n.js` + 抽出 `<script>` 跑 `new Function`）→ Playwright 测（每个岗位每一页都打开一次，桌面 1400×900 + 手机 393×852）→ 中文提交 → 推 `main` → 本文件按日期追加一条。
 
 ### Supabase（牛室项目，业主手动跑）
-- **`bh-erp-upgrade.sql`（2026-11-27 起要跑）**：拿掉旧注册触发器 `handle_new_user`；建邀请码私有表 `erp_invite_codes`（第一次跑自动生成新码，在结果里显示，**不要存回仓库**）；白名单/`erp_store`/推送订阅/收据桶的规则全部换成明记那套（`erp_key_ok` 按岗位/分店锁每个 key + 调拨申请触发器 `erp_req_guard`），岗位代号用牛室的；保留最高权限账号保护。可重复运行，不改任何业务数据。已在本机 PostgreSQL 16 模拟 Supabase 测过 10 个账号 × 15 种读写（见 2026-11-27 记录）。
+- **`bh-store-lock.sql`（2026-11-29 起要跑，在 `bh-erp-upgrade.sql` 之后）**：由 `tools/port-from-mengkee.py` 从明记 `store-lock.sql`（mk179）自动生成，只换岗位代号/分店编号，不要手改。内容：`erp_store` 拆成 select/insert/update/delete 四条（删除另用 `erp_del_ok`）、个人资料 `erpv2:pii:<店>` 和营业额与开销 `erpv2:fin:<店>` 的读写规则、订货单触发器 `erp_orders_guard`、调拨申请触发器 `erp_req_guard`、账号表触发器 `erp_users_guard`、推送订阅「只能动自己的」+ 登记函数、收据桶规则（没建桶就跳过）；开头先把这几张表上所有旧规则清掉（防漏网的旧「或」规则）。可重复运行。
+- **`bh-erp-upgrade.sql`（2026-11-27 起要跑；11-29 起不再碰 `erp_store`/推送/收据）**：拿掉旧注册触发器 `handle_new_user`；建邀请码私有表 `erp_invite_codes`（第一次跑自动生成新码，在结果里显示，**不要存回仓库**）；白名单/`erp_store`/推送订阅/收据桶的规则全部换成明记那套（`erp_key_ok` 按岗位/分店锁每个 key + 调拨申请触发器 `erp_req_guard`），岗位代号用牛室的；保留最高权限账号保护。可重复运行，不改任何业务数据。
 - `supabase-schema.sql` **作废，不要再跑**（会装回旧触发器和旧规则）。
-- 注册方式（照明记）：执行董事/人事经理在「设置 → 白名单」先加邮箱，对方用同一邮箱注册就能进，不用邀请码；没加名单的人可以用邀请码注册（码对应岗位+分店）。换码：SQL Editor 跑 `delete from public.erp_invite_codes;` 再跑一次 `bh-erp-upgrade.sql`。
+- 注册方式（照明记）：执行董事/人事经理在「设置 → 白名单」先加邮箱，对方用同一邮箱注册就能进，不用邀请码；没加名单的人可以用邀请码注册（码对应岗位+分店）。换码：SQL Editor 跑 `delete from public.erp_invite_codes;` 再跑一次 `bh-erp-upgrade.sql`（它不再动 erp_store 规则，不用再跑 bh-store-lock.sql）。
 - 推送函数 `send-order-push` 换成明记版（跨店调拨/订货单状态/每日提醒），要重新部署（Verify JWT 关），Secrets：`VAPID_*`、`ALLOWED_ORIGINS`、可选 `CRON_SECRET`（每日提醒 + 版本更新推送，见 `PUSH_DIGEST_SETUP.md`；`notify-update.yml` 没设 `CRON_SECRET` 会自动跳过）。
-- **安全检查**：`tools/check-security.sql`（只读，一张表 11 项，全 ✅ 才算安全；Supabase SQL Editor 只显示最后一段查询，所以合成一个查询）。`supabase-keepalive.yml` 每 12 小时也会用匿名 key 去读 4 张表，读得到资料就变红。
+- **安全检查**：`tools/check-security.sql`（只读，一张表 16 项，全 ✅ 才算安全；Supabase SQL Editor 只显示最后一段查询，所以合成一个查询）。`supabase-keepalive.yml` 每 12 小时也会用匿名 key 去读 4 张表，读得到资料就变红。
 - 还要手动的：Authentication → Email → 打开「Confirm email」；Redirect URLs 放牛室网址。
 - GitHub Actions：`supabase-keepalive.yml`（每 12 小时）、`supabase-backup.yml`（每天加密备份，见 `BACKUP.md`）、`notify-update.yml`（明记搬来的）。
 
@@ -916,3 +917,11 @@ where tgrelid='auth.users'::regclass and not t.tgisinternal;
 - 业主批准「旧数据完全清除」→ `tools/clear-old-payables.sql`：先把每间店的旧名单原样备份到 `erpv2:payables-bak:<店>`（RLS 下只有执行董事/人事经理读得到，网页不读），再把 `payables` 清成 `[]`；只动这一个字段，其他数据一行不动；可重复跑。已在本机 PostgreSQL 模拟库验证（清掉 1 条、备份正确、第二次 0 行、其他 key 不变）。**要业主在牛室 Supabase SQL Editor 跑一次才会生效。**
 - 没改代码（`alertList` 仍读 `payables`）。若以后有新的旧式记录又冒出来，再跟业主讨论是否让提醒改读新系统的数据，这需要先在明记仓库改（方向是明记先做、再同步）。
 - Invoice 放在哪：订货单确认后产生，数据存在 `erpv2:orders`（全店共用一个 key），在「订单发票」页和「应付账款」页看到；进货单每一笔在进货单页按供应商+日期记录（`d().purchases`），也自动出现在「应付账款」。
+
+## 同步明记 mk163–mk179 + 补上 11-27 版数据库规则的漏洞（2026-11-29，BUILD 1129a）
+- 业主说明记 11-28/29 更新了很多，要同步过来，牛室自己的东西不要动。`tools/port-from-mengkee.py` 直接跑通（所有替换点都对上），牛室专属的全部保留：牛室 Supabase/VAPID、店（Setapak+中央厨房）、供应商/菜单/种子数据（只加了明记 mk172 的「seed 不带 Daily Total Amount 假品项」）、logo、岗位代号、蓝色 Default 主题、图标版本号、最高权限账号保护、薪资记录格式转换、登录邮箱兼容、AI/拍照识别关闭。
+- **新带过来的（明记 mk163–mk179）**：保存合并加固（库存加减合并、未同步改动放 IndexedDB、撞编号保留两样、岗位权限也合并）、**个人资料单独存放** `erpv2:pii:<店>`（身份证/电话/住址/紧急联络人）、**营业额与开销单独存放** `erpv2:fin:<店>`、订货单数据库把关、算钱/库存 5 处修正（负库存进货成本、改/删进货还原成本、马来西亚时区自动换日…）、鱼类「条数」（进货/库存/月末盘点/报废/报表）、手机下拉到头底部导航条不被拉走（`#shell`）、iPhone 进货单只钉品名一栏、按日/表格切换先存档、有效期管理改名「(有效期)管理」/「应付账款&发票」、云函数安全加固（新订单推送只传订单编号）。
+- **⚠️ 发现 11-27 版 `bh-erp-upgrade.sql` 的数据库规则有漏洞（照抄当时的明记 mk69 规则，明记 mk179 才修）**：`erp_store` 只有一条 `for all` 规则，Postgres 的 DELETE 只看 using，所以「能读就能删」——任何员工账号能把自己店整包/订货单/岗位权限整条删掉、订货单随便改成「已确认」；运营经理能把人升成人事经理；任何人能读/删别人的推送订阅。在本机模拟库用 11 个账号实测证实（旧规则下 `st@`（员工）删 b1/orders/roleperms 都是 1 行），装上 `bh-store-lock.sql` 后全部挡住（删：只有执行董事/人事经理，运营经理只能删岗位权限/订货单；订单只能照网页规矩变；升岗位被触发器拒绝；推送只看得到自己的）。教训写在明记 CLAUDE.md 的「写数据库权限的铁律」，**以后牛室的 SQL 一律从明记同步生成，不要自己手写另一套**。
+- 测试：① 语法检查；② 9 个岗位 × 每页 × 桌面/手机无报错；③ **假 Supabase（内存数据库 + 岗位权限）端到端**：用旧版牛室造数据当云端初始，执行董事用新版登录→个人资料/营业额与开销搬家（备份 `erpv2:pii:bak:*`/`erpv2:fin:bak:*`、薪资旧格式备份 `erpv2:payroll:bak:bhv1:*`），整包里牛室独有的 `ledger`/`purchases`/`opexLog` 等原样留着；店面经理/员工/运营经理/中央经理登录无报错；员工打卡存档不会动 fin/pii、不会把搬走的字段写回整包；执行董事再登录所有字段合并回来一样；**新网页配旧数据库规则**（还没跑 SQL）也不丢数据，只是非管理岗位暂时看不到财务；④ SQL：本机 PostgreSQL 16，旧线上状态 → `bh-store-lock.sql`（跑两次）+ 全新安装路径，11 账号 × 33 种读写/删除/订单/账号/推送操作；`check-security.sql` 16 项全 ✅，故意弄坏会变 ❌。
+- 已知没做：① 员工自己的「个人资料」页看不到自己的身份证/电话（数据库读不到，明记同样）；② 牛室旧的会计总账/应收等数据还留在分店整包里（`ledger` 等），同店员工用技术手段仍读得到（本来就这样，没新增风险）；③ 收据桶 `receipts` 牛室没建过，规则会在建桶后再跑 `bh-store-lock.sql` 装上；④ AI 小助手/拍照识别仍关闭；⑤ iPhone 真机专属的（键盘收起后导航条、下拉回弹）沙盒测不了，要业主实机确认。
+- **业主要做**（顺序）：跑 `bh-store-lock.sql` → 重新部署 `send-order-push`（新网页只传订单编号，函数不更新新订单推送会失败，订单本身不受影响）→ 用执行董事账号登录一次（触发搬家）→ 跑 `tools/check-security.sql` 看 16 项全 ✅ → 手机实测。
