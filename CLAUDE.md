@@ -29,7 +29,7 @@
 - 新增的（明记有的）：效期管理、温度检查、批量操作、跨店调拨申请制（`erpv2:req:*`）、中央订货表独立 key（`erpv2:ckorder`）、越南文/缅甸文（`i18n.js`）、一天四次打卡、各分店排行、通知中心、菜单工程等，详见明记仓库 CLAUDE.md。
 
 ### 版本 / 部署
-- **当前版本 `BUILD="1129a"`**（同步到明记 `1111mk179`，commit `6a8dcf5`，2026-11-29），`sw.js` 的 `SW_VERSION` 同步（脚本会一起改）。以后格式照旧 `MMDD` + 字母。
+- **当前版本 `BUILD="1130a"`**（同步到明记 `1111mk186`，commit `f10d3ac`，2026-11-30），`sw.js` 的 `SW_VERSION` 同步（脚本会一起改）。以后格式照旧 `MMDD` + 字母。
 - GitHub Pages，**直接推 `main` 就上线**。牛室网址业主推测是 `https://beefhousesystem.github.io/BeefHouse_ERP_1.0/`，**还没确认**（推送函数的 `ALLOWED_ORIGINS` 和 `notify-update.yml` 都用这个）。
 - 流程：同步/改脚本 → 语法检查（`node --check sw.js i18n.js` + 抽出 `<script>` 跑 `new Function`）→ Playwright 测（每个岗位每一页都打开一次，桌面 1400×900 + 手机 393×852）→ 中文提交 → 推 `main` → 本文件按日期追加一条。
 
@@ -39,7 +39,7 @@
 - `supabase-schema.sql` **作废，不要再跑**（会装回旧触发器和旧规则）。
 - 注册方式（照明记）：执行董事/人事经理在「设置 → 白名单」先加邮箱，对方用同一邮箱注册就能进，不用邀请码；没加名单的人可以用邀请码注册（码对应岗位+分店）。换码：SQL Editor 跑 `delete from public.erp_invite_codes;` 再跑一次 `bh-erp-upgrade.sql`（它不再动 erp_store 规则，不用再跑 bh-store-lock.sql）。
 - 推送函数 `send-order-push` 换成明记版（跨店调拨/订货单状态/每日提醒），要重新部署（Verify JWT 关），Secrets：`VAPID_*`、`ALLOWED_ORIGINS`、可选 `CRON_SECRET`（每日提醒 + 版本更新推送，见 `PUSH_DIGEST_SETUP.md`；`notify-update.yml` 没设 `CRON_SECRET` 会自动跳过）。
-- **安全检查**：`tools/check-security.sql`（只读，一张表 16 项，全 ✅ 才算安全；Supabase SQL Editor 只显示最后一段查询，所以合成一个查询）。`supabase-keepalive.yml` 每 12 小时也会用匿名 key 去读 4 张表，读得到资料就变红。
+- **安全检查**：`tools/check-security.sql`（只读，一张表 16 项，全 ✅ 才算安全；Supabase SQL Editor 只显示最后一段查询，所以合成一个查询）。`supabase-keepalive.yml` 每 12 小时也会：用匿名 key 去读 4 张表（读得到资料就变红）+ 查 Supabase 的「Confirm email」有没有开（没开就变红、GitHub 寄邮件）。
 - 还要手动的：Authentication → Email → 打开「Confirm email」；Redirect URLs 放牛室网址。
 - GitHub Actions：`supabase-keepalive.yml`（每 12 小时）、`supabase-backup.yml`（每天加密备份，见 `BACKUP.md`）、`notify-update.yml`（明记搬来的）。
 
@@ -925,3 +925,9 @@ where tgrelid='auth.users'::regclass and not t.tgisinternal;
 - 测试：① 语法检查；② 9 个岗位 × 每页 × 桌面/手机无报错；③ **假 Supabase（内存数据库 + 岗位权限）端到端**：用旧版牛室造数据当云端初始，执行董事用新版登录→个人资料/营业额与开销搬家（备份 `erpv2:pii:bak:*`/`erpv2:fin:bak:*`、薪资旧格式备份 `erpv2:payroll:bak:bhv1:*`），整包里牛室独有的 `ledger`/`purchases`/`opexLog` 等原样留着；店面经理/员工/运营经理/中央经理登录无报错；员工打卡存档不会动 fin/pii、不会把搬走的字段写回整包；执行董事再登录所有字段合并回来一样；**新网页配旧数据库规则**（还没跑 SQL）也不丢数据，只是非管理岗位暂时看不到财务；④ SQL：本机 PostgreSQL 16，旧线上状态 → `bh-store-lock.sql`（跑两次）+ 全新安装路径，11 账号 × 33 种读写/删除/订单/账号/推送操作；`check-security.sql` 16 项全 ✅，故意弄坏会变 ❌。
 - 已知没做：① 员工自己的「个人资料」页看不到自己的身份证/电话（数据库读不到，明记同样）；② 牛室旧的会计总账/应收等数据还留在分店整包里（`ledger` 等），同店员工用技术手段仍读得到（本来就这样，没新增风险）；③ 收据桶 `receipts` 牛室没建过，规则会在建桶后再跑 `bh-store-lock.sql` 装上；④ AI 小助手/拍照识别仍关闭；⑤ iPhone 真机专属的（键盘收起后导航条、下拉回弹）沙盒测不了，要业主实机确认。
 - **业主要做**（顺序）：跑 `bh-store-lock.sql` → 重新部署 `send-order-push`（新网页只传订单编号，函数不更新新订单推送会失败，订单本身不受影响）→ 用执行董事账号登录一次（触发搬家）→ 跑 `tools/check-security.sql` 看 16 项全 ✅ → 手机实测。
+
+## 同步明记 mk181–mk186 + 定时检查加「Confirm email」（2026-11-30，BUILD 1130a）
+- `supabase-keepalive.yml` 加一步（照明记）：读 `…/auth/v1/settings`，`mailer_autoconfirm:true`＝没开「注册要先验证邮箱」→ 变红、GitHub 寄邮件；`false`＝OK；读不到不算失败。本机只能测判断逻辑（连不上 Supabase），第一次真正跑要业主在 Actions 手动 Run 一次看是不是绿。
+- 同步明记 `6a8dcf5`→`f10d3ac`，**只有网页改动**（没有 SQL、没有云函数改动）：mk181 左边菜单盖住底部导航条 + 所有人能进设置页（只看界面风格/音效）；mk182/183 设置页新增「手机通知」开启按钮，员工也能开（只会收到「新版本上线」推送，`PUSH_ROLES`）；mk184 拍照识别猜的/没认出的要自己选（牛室 OCR 仍关闭，不影响）+ 月末盘点按日卡片支持多单位换算；mk185 **有效期自动从进货生成**（每笔真的入库的进货自动生成一批，新货进来旧批次自动算用完，保质天数可按供应商/品项调整，默认规则 `SHELF_RULES`）；mk186 进货「复制上一次」先设数量再设单价、拍照识别提示。
+- **牛室注意**：mk185 的默认保质天数规则是明记的写法（按供应商名字里的关键字：菜 2 天、鸡 3 天、FROZEN/冷冻/猪 30 天、中央/TCY 30 天…）。在牛室的 20 家供应商上实测：`(菜)`2、`(鸡)`/`(鸡肉)`3、`(牛肉)…FROZEN`/`(杂货)…FROZEN`/`(关东煮)…FROZEN`/`(中央)TCY` 30，**其余（自助吧台、物料、双龙海鲜、和丰、广味香、披萨、面包、地瓜球、冰淇淋、果汁、可乐机、包装、洗洁精）默认 0＝不生成批次**；要追踪这些，到「(有效期)管理」按供应商/品项设保质天数即可。
+- 测试：语法；9 岗位 × 每页 × 桌面/手机无报错；假 Supabase 端到端搬家流程重跑一遍结果同上次；本机模拟进货：鸡供应商进货自动生成 3 天批次，第二天新货进来旧批次自动算用完，包装供应商不生成批次。

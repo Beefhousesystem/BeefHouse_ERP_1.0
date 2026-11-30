@@ -44,6 +44,18 @@ jobs:
           done
           if [ "$bad" = 1 ]; then exit 1; fi
           echo "OK：没登录读不到任何表"
+      - name: 安全检查：注册要先验证邮箱（Confirm email 没开就变红、GitHub 会寄邮件）
+        env:
+          SUPABASE_URL: https://cogxtzduusuzjumsdkxy.supabase.co
+          SUPABASE_KEY: sb_publishable_0BSR2rrDXtWGDc_5IgYJmw_4xveik9c
+        run: |
+          s=$(curl -sS --max-time 30 "$SUPABASE_URL/auth/v1/settings" -H "apikey: $SUPABASE_KEY" || true)
+          echo "$s" | head -c 400; echo
+          case "$s" in
+            *'"mailer_autoconfirm":true'*) echo "::error::Confirm email 没开！别人可以用任何邮箱直接注册。请到 Supabase → Authentication → Providers → Email 打开 Confirm email。"; exit 1;;
+            *'"mailer_autoconfirm":false'*) echo "OK：注册要先验证邮箱";;
+            *) echo "读不到设定（不算失败）";;
+          esac
       - name: 重置「60 天无动静就停定时任务」的计时
         continue-on-error: true   # 这一步失败不影响上面的 Supabase 检查结果
         env:
