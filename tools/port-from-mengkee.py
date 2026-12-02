@@ -96,6 +96,16 @@ for name in ['DISH_CATALOG', 'MENU_PRICES', 'MENU_PV', 'SEED_VERSION']:
 if 'items:items.filter(i=>!isTotalRowName(i.name))' not in s[s.index('function seed('):s.index('function seed(')+60000]:   # 牛室现在的 seed 里已经带这段就不用再加
     s = sub1(s, 'return {_sv:SEED_VERSION,items,recipes', 'return {_sv:SEED_VERSION,items:items.filter(i=>!isTotalRowName(i.name)),recipes')
 
+# ---------- 2b. 明记专属的「一次性资料修补」：牛室一律关掉（2026-12-02，明记 mk192–mk223 起） ----------
+# 明记把 OKR 店(b1)的菜单/供应商/菜品清理写成了「载入时自动改资料」；牛室的 b1 是 Setapak 店，绝不能套用。
+# 每处都要求刚好找到 1 处；明记改了写法脚本会停下，看明记改了什么再调。
+s = sub1(s, "if(oid!=='ck'){if(applyPosDishes1(data))ch=true;", "if(false){if(applyPosDishes1(data))ch=true;")      # 新 POS 170 道菜（OKR/PAPA）不加
+s = sub1(s, "const CATALOG_ADD1={outlets:['b1'],", "const CATALOG_ADD1={outlets:[],")                         # OKR 业主清单的供应商/品项不加
+s = sub1(s, "function dishSortAll(list){", "function dishSortAll(list){if(true)return false;")             # 菜品按鱼/啦啦/苏东排序是明记的菜；牛室不动顺序
+# 菜品合并(dishMergeRun)要 _posDish1 才会跑，上面关掉后自然不跑，不用再改
+# 月份下限：明记 2026-11 起；牛室从 2026-09 开业，旧月份不能被藏起来
+s = sub1(s, "const MONTH_FLOOR='2026-11';", "const MONTH_FLOOR='2026-09';")
+
 # ---------- 3. Supabase / 推送 / 网址 ----------
 s = sub1(s, 'https://kmcdokwiyetlmsrdlgqw.supabase.co', 'https://cogxtzduusuzjumsdkxy.supabase.co', 2)
 s = re.sub(r'const SUPABASE_ANON_KEY = "[^"]+"', 'const SUPABASE_ANON_KEY = "sb_publishable_0BSR2rrDXtWGDc_5IgYJmw_4xveik9c"', s)

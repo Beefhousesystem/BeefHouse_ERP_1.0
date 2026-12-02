@@ -292,6 +292,11 @@
 .bulkbar.on{position:sticky;top:calc(var(--topH,56px) + 4px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .bk-on{position:relative}.bk-on>.bkc{width:22px;height:22px;flex:0 0 auto;margin:0 10px 0 0;accent-color:var(--brand,#7c1619)}
 #syncBar{position:fixed;top:0;left:0;right:0;z-index:100000;background:#b3261e;color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}#syncBar button{background:#fff;color:#b3261e;border:0;border-radius:8px;padding:6px 12px;font-weight:700}
+.oplog-bar{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 2px;padding:9px 12px;border:1px solid var(--line);border-left:4px solid var(--brand,#7C1619);border-radius:10px;background:var(--card,#fff);color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
+.oplog-bar .ob-t{font-weight:700;font-size:13.5px;white-space:nowrap;}
+.oplog-bar .ob-m{flex:1;min-width:0;font-size:12px;color:var(--muted,#888);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.oplog-bar b{white-space:nowrap;font-size:13.5px;}
+.oplog-bar i{font-style:normal;color:var(--muted,#888);font-size:18px;line-height:1;}
 </style>
 <style id="ui2css">
 #aiBall{position:fixed;left:0;top:0;width:56px;height:56px;z-index:88;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent;contain:layout style;}
@@ -909,9 +914,10 @@ html.ui2 .hint{background:transparent!important;border:0!important;padding:2px 2
 .cc-g{flex:0 0 230px;max-width:100%;margin:0 auto;}.cc-gauge{width:100%;height:auto;display:block;}
 .cc-b{flex:1;min-width:240px;display:grid;gap:10px;}
 .cc-row{display:grid;grid-template-columns:104px 1fr 96px;gap:10px;align-items:center;font-size:13px;}
+.cc-row.stk{grid-template-columns:200px minmax(70px,440px) minmax(130px,1fr);margin-bottom:8px;}.cc-row.stk .cc-l{white-space:normal;line-height:1.3;}.cc-row.stk .cc-bar{height:12px;}.cc-row.stk .cc-v{text-align:right;white-space:nowrap;}
 .cc-l{color:var(--ink2);white-space:nowrap;}.cc-bar{height:14px;background:var(--soft);border-radius:99px;overflow:hidden;}.cc-bar i{display:block;height:100%;border-radius:99px;}.cc-v{text-align:right;font-variant-numeric:tabular-nums;}
 .cc-in label{display:grid;gap:4px;font-size:11.5px;color:var(--grey);min-width:0;}.cc-in input{min-width:0;width:100%;box-sizing:border-box;}.cc-in input{padding:10px 9px;font-size:16px;border:1px solid var(--line2);border-radius:var(--radius-sm);background:var(--card);color:var(--ink);text-align:right;}
-@media(max-width:700px){.cc-row{grid-template-columns:92px 1fr 84px;}.cc-in{grid-template-columns:1fr 1fr 1fr!important;gap:8px!important;}.cc-in input{padding:9px 6px;font-size:15px;}}
+@media(max-width:700px){.cc-row{grid-template-columns:92px 1fr 84px;}.cc-row.stk{grid-template-columns:106px minmax(30px,1fr) 100px;gap:8px;}.cc-row.stk .cc-v{font-size:12.5px;}.cc-in{grid-template-columns:1fr 1fr 1fr!important;gap:8px!important;}.cc-in input{padding:9px 6px;font-size:15px;}}
 .os-row .os-desc{font-weight:600;line-height:1.45;white-space:pre-line;word-break:break-word;}
 .os-row .odesc-edit{min-height:24px;outline:none;border-bottom:1px dashed var(--line2);}
 
@@ -946,7 +952,9 @@ html.ui2 .hint{background:transparent!important;border:0!important;padding:2px 2
 
 
 /* ---- 订单详情（mk92）：表格改卡片 ---- */
-.odl{display:grid;gap:10px;max-height:56vh;overflow:auto;padding:2px;margin-top:8px;}
+.odl{display:grid;gap:10px;max-height:56vh;overflow:auto;padding:2px;margin-top:8px;}.odl>*{min-width:0;}
+/* 导入核对窗（月末盘点/POS）电脑上可以拖右下角放大缩小：最小＝打开时的大小，最大＝整个屏幕（mResizable） */
+@media(min-width:761px){.m.m-rs{resize:both;display:flex;flex-direction:column;min-width:560px;max-width:100vw!important;max-height:100vh!important;}.m.m-rs>*{flex-shrink:0;}.m.m-rs .odl{flex:1 1 auto;flex-shrink:1;max-height:none!important;min-height:140px;}}
 @media(min-width:761px){.odl{grid-template-columns:1fr 1fr;}}
 .odc{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:12px;}
 .odc-h{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;}.odc-n{font-weight:700;font-size:14px;line-height:1.4;word-break:break-word;}
@@ -1549,7 +1557,7 @@ function statusOf(d){if(d<=14)return{t:"健康",e:"Fresh",c:"p-g"};if(d<=30)retu
 function stTxt(s){return LANG==="zh"?s.t:s.e;}
 
 /* ================= 数据种子 ================= */
-const BUILD="1130a";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
+const BUILD="1202a";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
 const SEED_VERSION="bh-master-2026-09-1";  // 版本变更→下次载入自动重置为最新主数据（仅本店云端）
 function seed(outletId){
   const isCK = outletId==="ck";
@@ -2201,6 +2209,172 @@ function ensureDishCosts(b){
 }
 /* 非破坏性：把 OKR_牛室进货记录的供应商+品项(含CODE/单位) 补进本店（只加缺的，不动已有数据）
    —— 修复「云端旧数据里没有 OKR 供应商，导致订货单/进货单/AP 看不到供应商」 */
+/* ===== 新 POS 的菜（含大小份）加进菜品库（业主 2026-12-02：「帮我把新POS的大小份菜加进菜品库，价钱也需要」；只加到 OKR 店 b1，只做一次）=====
+   来源：OKR 2026-11 的 POS「ITEM DETAILS SALES REPORT」（编号/中英文名）；价格＝11 月这道菜的「平均售价」＝POS 金额合计 ÷ 份数合计（含外带，已扣除折扣，所以不一定是菜单标价；可在「配方成本」里改）。
+   每道菜记下 POS 编号 pcode，导入 POS 销量时按编号自动对上。新菜没有配方成本（要在「配方成本」补）；POS_DISH_REUSE 里的是和旧菜品库同一道菜：沿用旧菜（保留已有的配方成本），只补 pcode 和价格。 */
+const POS_DISH_REUSE=['Z01','Z02','Z03','Z04','Z05','Z07','Z09','Z11','A001','A002','A003','A004','A005','A054','A056','A058','B001','B002','B008','B009','B010'];
+const POS_DISHES1=[["X002","打包白饭","Take Away Rice",2.18],["Z01","卤猪脚饭","Signature Stewed Pork Rice",16.65],["Z02","咕老肉饭","Sweet and Sour Pork Rice",13.44],["Z03","咖哩排骨饭","Curry Pork Ribs Rice",13.45],["Z04","鼓汁排骨饭","Black Bean Paste Pork Ribs",13.49],["Z05","炒饭","Fried Rice",10.57],["Z07","叁巴炒饭","Sambal Fried Rice",10.4],["Z09","咸鱼炒饭","Fried Rice Salted Fish",11.75],["Z11","冬菜蒸猪肉饭","Dong Choi Steam Meat Patty",14.09],["","OPEN FOOD","OPEN FOOD",11.5],["C001","咖喱石斑鱼","Grouper Curry",58.61],["C002","咖喱杂菜","Curry Vegetable",29.38],["C003","咖喱三鲜煲","Mixed Seafood Curry",100.0],["A001","招牌蒸松鱼头","Signature CPH",35.1],["A002","酱蒸松鱼头","Steamed with Spicy Bean Paste CPH",38.07],["A003","清蒸松鱼头","Steamed with Ginger Silk CPH",33.6],["A004","炒松头鱼","Stir-Fried Capolin Fish Head",38.28],["A005","娘惹蒸松鱼头","Nyonya Style CPH (Steamed)",40.24],["A082","面鼓豆鼓蒸松鱼头","Steamed with Black Bean Paste CPH",35.3],["A018L","招牌蒸啦啦 (大)","Signature Lala (L)",32.05],["A018S","招牌蒸啦啦 (小)","Signature Lala (S)",22.0],["A019L","金香啦啦 (大)","Kam Heong Lala (L)",35.0],["A019S","金香啦啦 (小)","Kam Heong Lala (S)",25.59],["A021","娘惹蒸苏东","Nyonya Style Squid",36.08],["A022","招牌蒸苏东","Signature Squid",35.0],["A023L","炸苏东 (大)","Deep Fried Squid (L)",40.0],["A023S","炸苏东 (小)","Deep Fried Squid (S)",30.0],["A024L","椒盐苏东 (大)","Salt & Pepper Squid (L)",40.0],["A024S","椒盐苏东 (小)","Salt & Pepper Squid (S)",30.0],["A025L","咸蛋苏东 (大)","Salt Egg Yolk Fried Squid (L)",40.0],["A025S","咸蛋苏东 (小)","Salt Egg Yolk Fried Squid (S)",29.83],["A026","招牌蒸大头虾","Signature King Prawn",42.0],["A028","招牌蒸老虎虾","Signature Tiger Prawn",61.33],["A029","干煎老虎虾","Pan Fried Tiger Prawn",60.04],["A030","咸蛋炒老虎虾","Salted Egg Yolk Tiger Prawn",61.4],["A067L","老黄瓜炖瘦肉 (大)","Chinese Melon Soup (L)",24.08],["A067S","老黄瓜炖瘦肉 (小)","Chinese Melon Soup (S)",16.0],["A068L","西洋菜汤炖瘦肉 (大)","Watercress Soup (L)",25.0],["A068S","西洋菜汤炖瘦肉 (小)","Watercress Soup (S)",16.0],["A031D","卤蛋","Signature Stewed Egg",2.03],["A031L","卤猪脚 (大)","Signature Stewed Pork (L)",39.91],["A031M","卤猪脚 (中)","Signature Stewed Pork (M)",30.25],["A031S","卤猪脚 (小)","Signature Stewed Pork (S)",20.21],["A033L","南乳炸肉 (大)","Deep-Fried Marinated Pork (L)",39.33],["A033M","南乳炸肉 (中)","Deep-Fried Marinated Pork (M)",30.0],["A033S","南乳炸肉 (小)","Deep-Fried Marinated Pork (S)",20.17],["A034L","咕老肉 (大)","Sweet and Sour Pork (L)",40.15],["A034M","咕老肉 (中)","Sweet and Sour Pork (M)",29.62],["A034S","咕老肉 (小)","Sweet and Sour Pork (S)",20.14],["A035L","冬菜蒸猪肉 (大)","Dong Choi Steam Meat Patty (L)",32.52],["A035M","冬菜蒸猪肉 (中)","Dong Choi Steam Meat Patty (M)",25.13],["A035S","冬菜蒸猪肉 (小)","Dong Choi Steam Meat Patty (S)",18.19],["A036L","咖哩排骨 (大)","Curry Pork Ribs (L)",40.67],["A036M","咖哩排骨 (中)","Curry Pork Ribs (M)",29.41],["A036S","咖哩排骨 (小)","Curry Pork Ribs (S)",20.76],["A037L","鼓汁排骨 (大)","Black Bean Paste Pork Ribs (L)",40.33],["A037M","鼓汁排骨 (中)","Black Bean Paste Pork Ribs (M)",32.0],["A037S","鼓汁排骨 (小)","Black Bean Paste Pork Ribs (S)",20.28],["A038L","咸鱼花腩煲 (大)","Claypot Pork Belly with Salted Fish (L)",40.21],["A038S","咸鱼花腩煲 (小)","Claypot Pork Belly with Salted Fish (S)",25.15],["A074","猪网油肉卷","Lobak",12.03],["Y02","中国茶","Chinese Tea",1.0],["Y03","白开水","Plain Water",0.52],["B001","香片","",6.87],["B002","普洱","",7.16],["B004","铁观音","",6.77],["B005","菊普","",7.23],["B006","茶王","",7.56],["B007","菊花","",6.95],["A044L","田七 (大)","Tien Chi (L)",17.97],["A044S","田七 (小)","Tien Chi (S)",13.09],["A045L","油麦 (大)","Yau Mak (L)",18.04],["A045S","油麦 (小)","Yau Mak (S)",11.94],["A046L","翁菜 (大)","Kang Kung (L)",17.89],["A046S","翁菜 (小)","Kang Kung (S)",13.2],["A048L","番薯苗 (大)","Sweet Potato Leaf (L)",18.05],["A048S","番薯苗 (小)","Sweet Potato Leaf (S)",13.26],["A048XL","番薯苗 (特大)","Sweet Potato Leaf (XL)",30.0],["A049L","帝王苗 (大)","Dai Wong Miu (L)",18.15],["A049S","帝王苗 (小)","Dai Wong Miu (S)",12.95],["A053L","芽菜 (大)","Bean Sprout (L)",19.38],["A053S","芽菜 (小)","Bean Sprout (S)",14.75],["A054","青龙菜","Qing Long",13.4],["A055L","四大天王 (大) 4","Kings Vegetable (L)",23.46],["A055M","四大天王 (中) 4","Kings Vegetable (M)",18.0],["A055S","四大天王 (小) 4","Kings Vegetable (S)",13.97],["A056","青龙菜炒芽菜","Bean Sprout with Qing Long",18.88],["A056S","包菜 (小)","Cabbage (S)",12.7],["A057","招牌豆腐","Signature Fried",13.24],["A057S","豆角 (小)","Long Beans (S)",16.0],["A058","葱油豆腐","Scallion Steamed",10.07],["A058L","羊角豆 (大)","Ladies Fingers (L)",22.0],["A058S","羊角豆 (小)","Ladies Fingers (S)",16.0],["A059","荷包蛋","Poached Egg",1.72],["A059L","苦瓜 (大)","Bitter Guord (L)",22.0],["A059S","苦瓜 (小)","Bitter Guord (S)",16.0],["A070S","矮瓜 (小)","Brinjal (S)",16.25],["A079","苦瓜炒芽菜","Bean Sprout with",18.0],["A080L","参巴臭豆 (大)","Sambal Petai (L)",28.0],["A080S","参巴臭豆 (小)","Sambal Petai (S)",18.0],["A081","参巴臭豆苏东","Sambal Petai Sotong",40.0],["A060","煎蛋","Omelette",7.81],["A061","大葱煎蛋","Onion Omelette",12.0],["A062","苦瓜煎蛋","Bitter Gourd Omelette",13.06],["A063","三皇蛋","Three Flavours Steam Egg",14.91],["A064","蒸水蛋","Steamed Egg",11.3],["A065","菜圃煎蛋","Choi Po Omelette",12.0],["A066","虾仁煎蛋","Shrimp Omelette",14.91],["A069","豆角煎蛋","Long Bean Omelette",7.5],["A076B","铁板豆腐 (大)","Sizzling Beancurd (B)",25.0],["A076S","铁板豆腐 (小)","Sizzling Beancurd (S)",18.15],["A006A","招牌蒸金凤鱼 (小)","Signature RT (S)",48.06],["A006B","招牌蒸金凤鱼 (中)","Signature RT (M)",50.0],["A006C","招牌蒸金凤鱼 (大)","Signature RT (L)",55.0],["A007A","酱蒸金凤鱼 (小)","Steamed with Spicy Bean Paste RT (S)",51.0],["A007B","酱蒸金凤鱼 (中)","Steamed with Spicy Bean Paste RT (M)",53.0],["A007C","酱蒸金凤鱼 (大)","Steamed with Spicy Bean Paste RT (L)",58.0],["A008A","清蒸金凤鱼 (小)","Steamed with Ginger Silk RT (S)",48.19],["A008B","清蒸金凤鱼 (中)","Steamed with Ginger Silk RT (M)",50.0],["A008C","清蒸金凤鱼 (大)","Steamed with Ginger Silk RT (L)",55.0],["A009","炒金凤鱼","Stir-Fried Red Talapia",55.0],["A010A","油浸金凤鱼 (小)","Deep Fried RT (S)",48.0],["A010B","油浸金凤鱼 (中)","Deep Fried RT (M)",50.0],["A010C","油浸金凤鱼 (大)","Deep Fried RT (L)",55.0],["A011A","娘惹蒸金凤鱼 (小)","Nyonya Style RT Steamed (S)",52.31],["A011B","娘惹蒸金凤鱼 (中)","Nyonya Style RT Steamed (M)",44.17],["A011C","娘惹蒸金凤鱼 (大)","Nyonya Style RT Steamed (L)",56.0],["A012A","娘惹炸金凤鱼 (小)","Nyonya Style RT Deep Fried (S)",51.0],["A012B","娘惹炸金凤鱼 (中)","Nyonya Style RT Deep Fried (M)",53.0],["A012C","娘惹炸金凤鱼 (大)","Nyonya Style RT Deep Fried (L)",61.3],["A013","咖喱金凤鱼","Curry RT",61.62],["A083A","面鼓豆鼓蒸金凤鱼 (小)","Steamed with Black Bean Paste RT (S)",48.0],["A083C","面鼓豆鼓蒸金凤鱼 (大)","Steamed with Black Bean Paste RT (L)",55.75],["X001","白饭","RICE",1.5],["","KOTAK","KOTAK",1.0],["BR01","自来酒","",8.0],["","Huang Mao","Huang Mao",25.0],["","Lao Hu","Lao Hu",23.0],["B008","凉水","Homemace",3.0],["B009","竹蔗马蹄","Sugarcane",4.53],["B010","洋参菊花","Chrysanthemum",4.52],["B011","爱玉冰","Ai Yu",4.59],["B012","可乐","Coca Cola",3.5],["B013","100号 100","Plus",3.5],["B016","加多宝","Jia Duo Bao",4.5],["A017QA","清蒸红尾白须公 (小)","Steamed w Ginger Silk Red Tail CatFish (S)",60.0],["A017QB","清蒸红尾白须公 (大)","Steamed w Ginger Silk Red Tail CatFish (L)",65.0],["A017ZA","招牌蒸红尾白须公 (小)","Signature Red Tail Catfish (S)",60.19],["A017ZB","招牌蒸红尾白须公 (大)","Signature Red Tail Catfish (L)",65.0],["M001A","招牌蒸马友鱼 (小)","Signature Ma Yau (S)",48.5],["M001B","招牌蒸马友鱼 (大)","Signature Ma Yau (L)",55.0],["M004","炒马友鱼","Stir-Fried Ma Yau",58.0],["M005A","油浸马友鱼 (小)","Deep Fried Ma Yau (S)",47.62],["M005B","油浸马友鱼 (大)","Deep Fried Ma Yau (L)",54.38],["M006A","娘惹蒸马友鱼 (小)","Nyonya Style Ma Yau  Steamed (S)",51.0],["M007A","娘惹炸马友鱼 (小)","Nyonya Style Ma Yau Deep Fried (S)",52.25],["M007B","娘惹炸马友鱼 (大)","Nyonya Style Ma Yau Deep Fried (L)",58.0],["M008","咖喱马友鱼","Curry Ma Yau",60.0],["SB03","炒石斑鱼头","Stir-Fried Grouper Fish Steamed",58.0],["A039L","琵琶鸭 (大)","Pipa Duck (L)",72.0],["A039S","琵琶鸭 (小)","Pipa Duck (S)",40.39],["A040L","南乳炸鸡 (大)","Nam Yu Fried Chicken (L)",38.0],["A040M","南乳炸鸡 (中)","Nam Yu Fried Chicken (M)",27.83],["A040S","南乳炸鸡 (小)","Nam Yu Fried Chicken (S)",17.94],["A041B","三杯鸡 (大)","Taiwan Style (L)",48.0],["A041S","三杯鸡 (小)","Taiwan Style (S)",28.21],["A042A","飞鸡翼 (1只)","Fried Chicken Wing (1 Pcs)",5.0],["A042B","飞鸡翼 (4只)","Fried Chicken Wing (4 Pcs)",21.03],["A043L","纪子当归蒸菜园鸡 (大)","Steamed Herb Chicken (L)",80.67],["A043S","纪子当归蒸菜园鸡 (小)","Steamed Herb Chicken (S)",40.08]];
+function applyPosDishes1(data){
+  if(!data||data._posDish1===1)return false;data.dishCosts=Array.isArray(data.dishCosts)?data.dishCosts:[];const L=data.dishCosts;
+  let nid=Math.max(0,...L.map(x=>+x.id||0)),nNew=0,nRe=0;
+  POS_DISHES1.forEach(([p,cn,en,price])=>{
+    if(p&&L.some(x=>x.pcode===p))return;
+    if(!p&&L.some(x=>x.src==='pos'&&x.en===en))return;
+    const old=(p&&POS_DISH_REUSE.includes(p))?L.find(x=>!x.pcode&&String(x.code)===p):null;
+    const pr=Math.round(price*1.06*100)/100;   /* POS Item 报表金额不含 SST；系统的菜价当「含 SST」处理（算营业额时会 ÷1.06），所以存 ×1.06（业主 2026-12-02 确认） */
+    if(old){old.pcode=p;old.price=pr;nRe++;return;}
+    nid++;L.push({id:nid,code:p||'',pcode:p,cn,en,price:pr,ing:[],src:'pos'});nNew++;});
+  data._posDish1=1;data._posTax1=1;
+  try{(data.audit=data.audit||[]).unshift({date:TODAY+' 00:00',user:'系统',roleKey:'',act:'新增 POS 菜品（业主指定）',detail:'新增 '+nNew+' 道、沿用旧菜 '+nRe+' 道（价格＝11 月平均售价）',old:'',new:''});}catch(e){}
+  return true;
+}
+/* ===== 菜品顺序（业主 2026-12-02）：鱼 → 啦啦 → Sotong → 虾 → 猪肉 → 鸡肉 → 青菜 → 鸡蛋和豆腐 → 单座饭(Z01–C01) → 汤和其他 → 饮料 → 白饭 =====
+   先看新 POS 编号 pcode（A001–A005 鱼头、A006–A013 红衫鱼、A018/A019 啦啦、A021–A025 苏东…），没有编号的旧菜再按中英文关键字猜。 */
+const DISH_GROUPS=['鱼','啦啦','Sotong 苏东','虾','猪肉','鸡肉','青菜','鸡蛋和豆腐','单座饭','汤和其他','饮料','白饭'];
+function dishGroup(dc){
+  const p=String(dc.pcode||'').toUpperCase();
+  if(p){
+    if(/^(A00\d|A01[0-3]|A017|A08[23]|M\d|SB\d|C00[13])/.test(p))return 0;
+    if(/^A01[89]/.test(p))return 1;
+    if(/^(A02[1-5]|A081)/.test(p))return 2;
+    if(/^(A02[6-9]|A030)/.test(p))return 3;
+    if(/^(A03[1-8]|A074)/.test(p))return 4;
+    if(/^A0(39|4[0-3])/.test(p))return 5;
+    if(/^(A057|A058|A059|A06[0-6]|A069|A076[BS])$/.test(p))return 7;
+    if(/^(A04[4-9]|A05[0-6]|A057|A058|A059|A070|A079|A080|C002)/.test(p))return 6;
+    if(/^(Z\d+|C01)$/.test(p))return 8;
+    if(/^A06[78]/.test(p))return 9;
+    if(/^X00[12]$/.test(p))return 11;
+    if(/^(B\d|Y\d|BR)/.test(p))return 10;
+    return 9;
+  }
+  /* 没有新 POS 编号的旧菜：先看旧编号（B＝饮料、Z/C0＝单座饭），再看中文名（取最前面出现的主料；以「蛋/豆腐」结尾的是蛋豆腐类），中文认不出才看英文 */
+  const oc=String(dc.code||'').toUpperCase();
+  if(/^B\d/.test(oc))return 10;if(/^(Z\d|C0\d)/.test(oc))return 8;
+  const cn=String(dc.cn||'').replace(/[\s（(].*$/,'')||String(dc.cn||'');const full=String(dc.cn||'');
+  if(/huang mao|lao hu/i.test(full))return 10;if(/kotak/i.test(full))return 11;
+  if(/^(白饭|打包白饭|盒|饭盒)/.test(cn))return 11;
+  if(/(茶|凉水|可乐|竹蔗|洋参|爱玉|菊普|菊花|汽水|啤酒|黄毛|老虎)/.test(cn)&&!/(鱼|虾|鸡|猪)/.test(cn))return 10;
+  if(/饭$/.test(cn))return 8;
+  if(/汤|炖/.test(full))return 9;
+  if(/(蛋|豆腐)$/.test(cn))return 7;
+  const full2=full.replace(/虾米|虾皮|冬菜|鸡蛋/g,m=>m==='鸡蛋'?'蛋':'');   /* 虾米、冬菜是调料/配菜，鸡蛋归蛋类，别当成主料 */
+  if(/三鲜/.test(full))return 0;if(/花腩/.test(full))return 4;
+  const P=[[1,/啦啦/],[2,/苏东|墨鱼|鱿鱼/],[0,/鱼|金凤|红衫|石斑|龙虎斑|马友/],[3,/虾/],[4,/猪|排骨|肉|五花|网油/],[5,/鸡|鸭/],[6,/菜|田七|油麦|番薯叶|大王苗|芽|豆角|苦瓜|秋葵|茄|臭豆|瓜|天王|帝王苗|乃白|蕹|翁|番薯|青龙/],[7,/蛋|豆腐/]];
+  let best=-1,bi=1e9;P.forEach(([g,re])=>{if(best<0&&re.test(full2))best=g;});
+  if(best>=0)return best;
+  const en=String(dc.en||'').toLowerCase();
+  const E=[[1,/lala|clam/],[2,/squid|sotong/],[0,/fish|cph|tilapia|catfish|ma yau|grouper/],[3,/prawn|shrimp/],[4,/pork|rib|trotter/],[5,/chicken|duck|wing/],[6,/vegetable|kang kung|bean sprout|potato|petai|cabbage|brinjal|gourd/],[7,/egg|omelette|tofu|beancurd/]];
+  E.forEach(([g,re])=>{if(best<0&&re.test(en))best=g;});
+  return best>=0?best:9;
+}
+function dishNatKey(dc){return String(dc.pcode||dc.code||'').toUpperCase().replace(/\d+/g,m=>m.padStart(4,'0'));}
+function dishSortAll(list){if(true)return false;   /* 就地稳定排序，返回顺序有没有变；编号(id)不变 */
+  if(!Array.isArray(list))return false;const before=list.map(x=>x.id).join(',');
+  const arr=list.map((dc,i)=>({dc,i,g:dishGroup(dc),k:dishNatKey(dc)}));
+  arr.sort((a,b)=>a.g-b.g||(a.k<b.k?-1:a.k>b.k?1:0)||a.i-b.i);
+  arr.forEach((o,i)=>{list[i]=o.dc;});return list.map(x=>x.id).join(',')!==before;
+}
+/* ===== 菜品库清理（业主 2026-12-02：「帮我把『合计 TOTAL』那个假菜删掉；重复的菜合并」；只做 OKR 店 b1，只做一次）=====
+   ① 删掉旧目录里混进来的「合计 TOTAL」假菜；② 中文名完全一样（忽略空格和括号、全角半角）的菜合并成一条：留有新 POS 编号 pcode 的那条
+   （没有就留有配方材料的），另一条的配方材料在留下那条没有材料时搬过去；被删掉那条的编号在「月度销量」「POS 对照记忆」「已锁定月份的菜成本」里的引用都改指向留下的那条。
+   名字不完全一样的（如田七 马来栈/油菜/清炒 各做法、招牌豆腐 64 片装 vs 单片）不动。要等财务资料（月度销量）载入后才做，免得漏改引用。 */
+function dishNameKey(dc){return String(dc.cn||'').replace(/[\s()（）\[\]【】]/g,'').replace(/哩/g,'喱').replace(/鼓汁/g,'豉汁').replace(/咕老|咕佬/g,'咕噜').toLowerCase();}   /* 同一道菜的不同写法：咖哩/咖喱、鼓汁/豉汁、咕老/咕佬/咕噜 */
+function dishNameKey2(dc){return dishNameKey(dc).replace(/大葱煎蛋/g,'大葱蛋').replace(/苦瓜煎蛋/g,'苦瓜蛋').replace(/菜圃[煎蒸]蛋/g,'菜圃蛋').replace(/最少四支/g,'4只');}   /* 第二轮（业主 2026-12-02 确认是同一道菜）：大葱煎蛋=大葱蛋、苦瓜煎蛋=苦瓜蛋、菜圃煎蛋=菜圃蒸蛋、飞鸡翼 4只=最少四支 */
+function dishMerge2Once(oid){return dishMergeRun(oid,'_dishMerge2',dishNameKey2,'第二轮：写法不同的同一道菜');}
+function dishMergeOnce(oid){return dishMergeRun(oid,'_dishMerge1',dishNameKey,'删除假菜、合并重复菜');}
+function dishMergeRun(oid,flag,nk,label){
+  if(!oid||oid==='ck'||oid==='all')return false;const b=DB[oid];if(!b||b[flag]===1||!Array.isArray(b.dishCosts)||!b._posDish1)return false;
+  if(b._fin&&!(FIN_LOADED.has(oid)&&finWriter(oid)))return false;   /* 只有能存财务资料的账号才跑，免得菜合并了、销量引用没存上 */
+  const L=b.dishCosts;
+  const redir={};const redirect=(from,to)=>{redir[from]=to;
+    Object.keys(b.monthlySales||{}).forEach(m=>{const arr=b.monthlySales[m];if(!Array.isArray(arr))return;
+      if(to){arr.forEach(r=>{if(+r.dishId===from)r.dishId=to;});const seen={};b.monthlySales[m]=arr.filter(r=>{const k=+r.dishId;if(seen[k]){seen[k].qty=(+seen[k].qty||0)+(+r.qty||0);return false;}seen[k]=r;return true;});}
+      else b.monthlySales[m]=arr.filter(r=>+r.dishId!==from);});
+    Object.keys(b.posAlias||{}).forEach(k=>{if(+b.posAlias[k]===from){if(to)b.posAlias[k]=to;else delete b.posAlias[k];}});
+    Object.keys(b.monthClose||{}).forEach(m=>{const dcs=(b.monthClose[m]||{}).dishCost;if(dcs&&(from in dcs)){if(to&&!(to in dcs))dcs[to]=dcs[from];delete dcs[from];}});
+  };
+  const rm=new Set();let nTotal=0,nMerged=0;
+  L.forEach(dc=>{if(!dc.pcode&&/合计|^\s*total\b|grand\s*total/i.test((dc.cn||'')+' '+(dc.code||''))){rm.add(dc.id);redirect(dc.id,0);nTotal++;}});
+  const groups={};L.forEach((dc,i)=>{if(rm.has(dc.id))return;const k=nk(dc);if(!k)return;(groups[k]=groups[k]||[]).push({dc,i});});
+  Object.values(groups).forEach(g=>{if(g.length<2)return;
+    const score=o=>(o.dc.pcode?2:0)+((o.dc.ing||[]).length?1:0);
+    const keep=g.slice().sort((a,c)=>score(c)-score(a)||a.i-c.i)[0];
+    g.forEach(o=>{if(o===keep)return;
+      if(!(keep.dc.ing||[]).length&&(o.dc.ing||[]).length)keep.dc.ing=JSON.parse(JSON.stringify(o.dc.ing));
+      if(!(+keep.dc.price>0)&&+o.dc.price>0)keep.dc.price=o.dc.price;
+      if(!keep.dc.en&&o.dc.en)keep.dc.en=o.dc.en;
+      redirect(o.dc.id,keep.dc.id);rm.add(o.dc.id);nMerged++;});});
+  b._dishMergeBak=(b._dishMergeBak||[]).concat(L.filter(dc=>rm.has(dc.id)).map(dc=>({id:dc.id,code:dc.code,cn:dc.cn,en:dc.en,price:dc.price,ing:dc.ing||[],to:redir[dc.id]||0})));   /* 备份：被合并/删掉的菜原样留着，万一合错了能找回 */
+  b.dishCosts=L.filter(dc=>!rm.has(dc.id));b[flag]=1;
+  try{(b.audit=b.audit||[]).unshift({date:TODAY+' 00:00',user:'系统',roleKey:'',act:'菜品库清理（业主指定）',detail:label+'：删除假菜「合计 TOTAL」'+nTotal+' 条；合并重复菜 '+nMerged+' 条；现有 '+b.dishCosts.length+' 道',old:'',new:''});}catch(e){}
+  return true;
+}
+/* ===== PAPA 店 11 月报表里多出来的菜（OKR 没有）：mk212，所有分店通用，价格＝PAPA 11 月平均售价（不含 SST）×1.06 ===== */
+const POS_DISHES2=[['A030C','咖喱老虎虾','Curry Tiger Prawn',70],['A030K','金香大头虾','Kam Heong Prawn',60],['A075S','豆腐蒸肉碎 (小)','Beancurd w Minced Pork (S)',15.33],['A071S','乃白 (小)','Nai Bak (S)',12],['701B','乃白 (大)','Nai Bak (B)',15],['A077L','四季豆 (大)','French Beans (L)',20],['A077S','四季豆 (小)','French Beans (S)',15],['SB01','招牌蒸石斑鱼头','Signature Steam Grouper Fish Head',29],['Y04','矿泉水','Mineral Water',2],['A067','老黄瓜炖瘦肉','Chinese Melon Soup',8],['A068','西洋菜汤炖瘦肉','Watercress Soup',8],['','姜鸭 (中)','Ginger Duck(M)',35],['','姜鸭 (小)','Ginger Duck(S)',25],['','蒸五花肉','Steamed Pork Belly with T',35]];
+function applyPosDishes2(data){
+  if(!data||data._posDish2===1||!data._posDish1)return false;data.dishCosts=Array.isArray(data.dishCosts)?data.dishCosts:[];const L=data.dishCosts;
+  let nid=Math.max(0,...L.map(x=>+x.id||0)),n=0;
+  POS_DISHES2.forEach(([p,cn,en,price])=>{
+    if(p&&L.some(x=>x.pcode===p))return;if(!p&&L.some(x=>x.src==='pos'&&x.en===en))return;
+    nid++;L.push({id:nid,code:p||'',pcode:p,cn,en,price:Math.round(price*1.06*100)/100,ing:[],src:'pos'});n++;});
+  data._posDish2=1;
+  try{(data.audit=data.audit||[]).unshift({date:TODAY+' 00:00',user:'系统',roleKey:'',act:'新增 POS 菜品（PAPA 报表里的）',detail:'新增 '+n+' 道',old:'',new:''});}catch(e){}
+  return true;
+}
+/* 已经在 mk203 加过 POS 菜的店：把 POS 菜价（报表金额，不含 SST）改存成「含 SST」价（×1.06），只做一次 */
+function posPriceTaxOnce(data){
+  if(!data||data._posTax1===1||!Array.isArray(data.dishCosts))return false;
+  if(!data._posDish1)return false;
+  data.dishCosts.forEach(dc=>{if(dc.pcode&&+dc.price>0)dc.price=Math.round(dc.price*1.06*100)/100;});
+  data._posTax1=1;
+  try{(data.audit=data.audit||[]).unshift({date:TODAY+' 00:00',user:'系统',roleKey:'',act:'POS 菜价改成含 SST（业主确认 Item 报表不含 SST）',detail:'带 POS 编号的菜价 ×1.06；营业额算净额时仍 ÷1.06，等于 POS 报表金额',old:'',new:''});}catch(e){}
+  return true;
+}
+/* ===== 业主指定的新增供应商/品项（2026-12-02，只加到 OKR 店 b1，只做一次）=====
+   业主：月末盘点选不到这些，要加进「进货单」(gridCat) 和「库存」(items)。名字用业主给的；aliases＝业主 Excel 里的原名，
+   记进 meiAlias，导入月末盘点时直接对上。做完设 data._catAdd1=1，之后不会再自动加（业主删掉的不会回来）。 */
+const CATALOG_ADD1={outlets:[],defs:[
+ {sup:'(中央)TCY OKR SB',items:[
+  {name:'Thai Chili Sos 妈巴侬牌泰国点鸡酱',uom:'5Kg / 3Btl Ctn',price:49,al:['Thai Chili Sos 妈巴侬牌泰国点鸡酱']},
+  {name:'Belacan (Ket Hoe) 吉和峇拉煎',uom:'500g / 50pcs Ctn',price:6.4,al:['Belacan （Ket Hoe) 吉和峇拉煎']},
+  {name:'Tepung Merah (Babi Masin) 海阳牌加料五香粉',uom:'300g /Pkt',price:17.5,al:['Tepung Merah (Babi Masin) 海阳牌加料五香粉']},
+  {name:'Tepung Curry (Sotong Goreng) 时钟牌英国咖喱粉',uom:'113g x 36Btl /Ctn',price:7.1,al:['Tepung Curry Sotong Goreng 时钟牌英国咖喱粉']},
+  {name:'Dong Gui (Soup) 当归片(A) (青袋子)',uom:'1Kg / 35 / Ctn',price:160,al:['Dong Gui (Soup) 当归片(A) (青袋子)']},
+  {name:'Maggie Tomato Sauce 美极番茄酱',uom:'1.5Kg x 12Pkt /Ctn',price:6,al:['MAGGIE Tomato Sause 美极番茄酱']}]},
+ {sup:'Paperall Marketing',items:[
+  {name:'Napkin 餐巾纸',uom:'60Pkt /Ctn',price:1,al:['Nappkin Tissue 餐巾纸']},
+  {name:'Jumbo Roll 厕纸',uom:'12Roll / Ctn',price:4.5,al:['Jumbo Roll 厕纸']}]},
+ {sup:'Paper Roll',items:[
+  {name:'Themarl Roll 收据卷纸',uom:'10Roll x 10Pkt / Ctn',price:1.7,al:['Themarl Roll 收据卷纸']},
+  {name:'Printer Roll CC card 刷卡机收据卷纸',uom:'10Roll x 20Pkt / Ctn',price:1.1,al:['Themarl Roll CC 刷卡机收据卷纸']}]},
+ {sup:'(包装) Packaging',items:[   // 业主说的「K&L Trading」＝Excel 包装清洁表左边那家，系统里就是这家
+  {name:'O.Kuat Thin String 打包塑料绳',uom:'8Roll / Bdl',price:13.8,al:['O.Kuat Thin String 打包饮料用绳子']},
+  {name:'18 x 22 (Y) Plastic (40pkt)',uom:'10Pkt / Bdl',price:4.6,al:['18 x 22 (Y）Plastic (40pkt)']},
+  {name:'18 x 18 700g 塑料纸 (Plastic Sheet)',uom:'10Pkt / Bdl',price:6.7,al:['18 x 18 700g KM （Plastic Sheet） 打包用塑料纸']},
+  {name:'Lunch Box 饭盒（小）',uom:'Pkt',price:19.6,al:['NLT - PP Lunch Box (100pcs)（Small） 饭打包盒(小）']},
+  {name:'FT-FC 1000ML Container 饭盒（大）',uom:'Pkt',price:17.6,al:['FT-FC 1000ML Rectangular Container 饭打包盒(大）']},
+  {name:'15 x 17 Plastic Bag',uom:'Pkt',price:3,al:['15 x 17 Plastic Bag']},
+  {name:'22 x 26 Plastic Bag',uom:'Pkt',price:3,al:['22 x 26 Plastic Bag']}]}
+]};
+function applyCatalogAdd1(data,oid,catn,nextVid,nextIid){
+  data.gridCat=data.gridCat||{};data.meiAlias=data.meiAlias||{};const meta=(typeof SUPPLIER_META!=='undefined'&&SUPPLIER_META)||{};
+  CATALOG_ADD1.defs.forEach(df=>{
+    if(!data.vendors.some(v=>v.name===df.sup))data.vendors.push({id:nextVid(),name:df.sup,terms:30});
+    if(!data.gridCat[df.sup]){   // 这家的品项表还没建：先照目录建好（和 ensureGridCat 一样），再加新的，免得后面只剩新加的
+      const names=(typeof SUPPLIER_CATALOG!=='undefined'&&SUPPLIER_CATALOG[df.sup])?SUPPLIER_CATALOG[df.sup].slice():[];const md0=meta[df.sup]||{};
+      data.gridCat[df.sup]=names.map(n=>({cid:gridCid(),name:n,code:(md0[n]&&md0[n].code)||'',uom:(md0[n]&&md0[n].uom)||'',spec:'',price:0}));}
+    const cat=data.gridCat[df.sup];
+    df.items.forEach(it=>{
+      let c0=cat.find(x=>x.name===it.name||meiKey(x.name)===meiKey(it.name));
+      if(!c0){c0={cid:gridCid(),name:it.name,code:'',uom:it.uom,spec:'',price:it.price};cat.push(c0);}
+      if(!data.items.some(i=>i.name===c0.name))data.items.push({id:nextIid(),name:c0.name,unit:it.uom,buyUnit:it.uom,conv:1,qty:0,cost:it.price,cat:catn(df.sup),supplier:df.sup,par:0,yield:100,batches:[],code:''});
+      (it.al||[]).forEach(a=>{data.meiAlias[meiKey(a)]={sup:df.sup,name:c0.name};});
+    });
+  });
+  data._catAdd1=1;
+  data.audit=data.audit||[];data.audit.unshift({date:TODAY+' 00:00',user:'系统',roleKey:'',act:'新增供应商/品项（业主指定）',detail:'Paperall Marketing、Paper Roll 两家新供应商；中央 6 项、(包装) 7 项；加进进货单品项表和库存',old:'',new:''});
+}
 function ensureCatalogSeed(data,oid){
   if(typeof SUPPLIER_CATALOG==='undefined'||!data)return false;
   data.vendors=data.vendors||[]; data.items=data.items||[]; let ch=false;
@@ -2222,6 +2396,8 @@ function ensureCatalogSeed(data,oid){
       if(!data.items.some(i=>i.name===nm)){const md=meta[nm]||{};data.items.push({id:++imax,name:nm,unit:md.uom||'unit',buyUnit:md.uom||'unit',conv:1,qty:0,cost:0,cat:catn(sup),supplier:sup,par:0,yield:100,batches:[],code:md.code||''});ch=true;}
     });
   });
+  if(false){if(applyPosDishes1(data))ch=true;if(posPriceTaxOnce(data))ch=true;if(applyPosDishes2(data))ch=true;if(dishSortAll(data.dishCosts))ch=true;}   /* 新 POS 菜单各分店通用（编号一样）；mk212 起不只 OKR 店 */   /* 菜品按业主指定的顺序排好 */
+  if(CATALOG_ADD1.outlets.includes(oid)&&data._catAdd1!==1&&typeof meiKey==='function'){applyCatalogAdd1(data,oid,catn,()=>++vmax,()=>++imax);ch=true;}
   return ch;
 }
 /* ===== 薪资数据拆分存放（BUILD 1102mk68）=====
@@ -2371,8 +2547,29 @@ function purgeTotalItems(b){   // 清掉种子带进来的「Daily Total Amount�
   if(b.gridCat&&typeof b.gridCat==='object')Object.keys(b.gridCat).forEach(k=>{const a=b.gridCat[k];if(!Array.isArray(a))return;const usedC=new Set(recs.filter(r=>r&&r.supplier===k).map(r=>r.cid));const keep=a.filter(c=>!(isTotalRowName(c&&c.name)&&!usedC.has(c.cid)));if(keep.length!==a.length){b.gridCat[k]=keep;ch=true;}});
   return ch;
 }
+/* 早期种子带的「示范」员工/打卡/排班/请假（陈志强、林美华…，2026-08 的假日期）：只清「和种子一模一样」的记录，
+   真实录的不动；示范员工只在没有任何别的记录指向他们时才删。运营健康里「请假待批」曾被示范请假撑出红点。 */
+const DEMO_PEOPLE={
+  staff:[[1,"陈志强 Tan CK","2021-03-01"],[2,"林美华 Lim MH","2023-06-15"],[3,"阿都拉 Abdullah","2022-01-10"],[4,"Aung Min","2024-02-01"],[5,"Kyaw Zin","2024-05-20"],[6,"黄丽婷 Wong LT","2023-09-05"]],
+  att:[[1,"2026-08-27","09:52","22:08"],[2,"2026-08-27","10:05","18:30"],[3,"2026-08-27","08:58","21:45"],[1,"2026-08-26","09:48","22:15"],[2,"2026-08-26","09:59","18:20"]],
+  sch:[[1,"2026-08-28","早班 09:00-18:00"],[2,"2026-08-28","午班 12:00-21:00"],[3,"2026-08-28","全天 09:00-22:00"],[6,"2026-08-28","晚班 15:00-23:00"]],
+  lv:[[1,2,"2026-09-02","2026-09-03","家庭事务"],[2,3,"2026-08-20","2026-08-20","发烧"],[3,6,"2026-09-10","2026-09-12","旅行"]]};
+function purgeDemoPeople(b){
+  if(!b)return false;let ch=false;const D=DEMO_PEOPLE;
+  const drop=(k,fn)=>{if(!Array.isArray(b[k]))return;const keep=b[k].filter(r=>!fn(r));if(keep.length!==b[k].length){b[k]=keep;ch=true;}};
+  drop('attendance',r=>D.att.some(x=>r&&r.empId===x[0]&&r.date===x[1]&&r.in===x[2]&&r.out===x[3]));
+  drop('schedule',r=>D.sch.some(x=>r&&r.empId===x[0]&&r.date===x[1]&&r.shift===x[2]));
+  drop('leaves',r=>D.lv.some(x=>r&&r.id===x[0]&&r.empId===x[1]&&r.from===x[2]&&r.to===x[3]&&r.reason===x[4]));
+  if(Array.isArray(b.staff)){
+    const used=new Set();['attendance','schedule','leaves','staffLoans'].forEach(k=>(b[k]||[]).forEach(r=>{if(r&&r.empId!=null)used.add(r.empId);}));
+    const keep=b.staff.filter(e=>!(e&&D.staff.some(x=>e.id===x[0]&&e.name===x[1]&&e.joined===x[2])&&!used.has(e.id)));
+    if(keep.length!==b.staff.length){b.staff=keep;ch=true;}
+  }
+  return ch;
+}
 function purgeDemoOpex(b){
   if(!b)return false;let ch=false;
+  if(purgeDemoPeople(b))ch=true;
   if(_isDemoOpex(b.opex)){Object.keys(b.opex).forEach(k=>b.opex[k]=0);ch=true;}
   if(b.opexByMonth)Object.keys(b.opexByMonth).forEach(m=>{if(_isDemoOpex(b.opexByMonth[m])){delete b.opexByMonth[m];ch=true;}});
   return ch;
@@ -2682,6 +2879,7 @@ async function loadDB(){
   const [res,ckCh,xrOk,piiRes]=await Promise.all([Promise.all(mine.map(o=>attachPayroll(o.id).catch(()=>false))),loadCkOrder().catch(()=>false),loadXreqs().catch(()=>false),Promise.all(mine.map(o=>attachPii(o.id).catch(()=>false).then(async r=>{const r2=await attachFin(o.id).catch(()=>false);return r||r2;})))]);
   await pOrders;
   mine.forEach((o,i)=>{if(res[i]||piiRes[i])dirty.add(o.id);});
+  mine.forEach(o=>{try{const m1=dishMergeOnce(o.id),m2=dishMerge2Once(o.id);if(m1||m2){dishSortAll(DB[o.id].dishCosts);dirty.add(o.id);}}catch(e){}});
   if(ckCh)dirty.add('ck');
   if(xrOk){mine.forEach(o=>{if(applyApprovedFor(o.id))dirty.add(o.id);});}
   for(const id of dirty){try{await save(id);}catch(e){}}
@@ -2729,7 +2927,7 @@ async function reloadOutlet(oid,force){
   const q=_cloudWrites['erpv2:'+oid];if(q&&(q.running||q.pending!=null))return false;   // 有没存完的改动：别拿旧的盖掉它
   if(!force&&_reloadAt[oid]&&Date.now()-_reloadAt[oid]<20000)return false;
   try{const r=await Store.get('erpv2:'+oid);if(r){const sg=_sigOf(r.value);const same=_rawSig[oid]===sg;
-    if(!same||!DB[oid]){DB[oid]=JSON.parse(r.value);let ch=await attachPayroll(oid);if(await attachPii(oid))ch=true;if(await attachFin(oid))ch=true;if(applyApprovedFor(oid))ch=true;if(purgeDemoOpex(DB[oid]))ch=true;if(purgeTotalItems(DB[oid]))ch=true;if(ch)await save(oid);_aggCache=null;}
+    if(!same||!DB[oid]){DB[oid]=JSON.parse(r.value);let ch=await attachPayroll(oid);if(await attachPii(oid))ch=true;if(await attachFin(oid))ch=true;{const m1=dishMergeOnce(oid),m2=dishMerge2Once(oid);if(m1||m2){dishSortAll(DB[oid].dishCosts);ch=true;}}if(applyApprovedFor(oid))ch=true;if(purgeDemoOpex(DB[oid]))ch=true;if(purgeTotalItems(DB[oid]))ch=true;if(ch)await save(oid);_aggCache=null;}
     _rawSig[oid]=sg;_reloadAt[oid]=Date.now();return !same;}}catch(e){}
   return false;
 }
@@ -2753,7 +2951,7 @@ function buildAggregate(){
   // 把所有分店合并成一个只读的汇总视图
   const ids=branchIds();
   const agg={items:[],recipes:[],subRecipes:[],moves:[],vendors:[],payables:[],stocktakes:[],staff:[],sales:[],
-    purchases:[],grn:[],transfers:[],staffLoans:[],wasteLog:[],offers:[],monthEnd:[],
+    purchases:[],grn:[],transfers:[],staffLoans:[],wasteLog:[],offers:[],staffMeals:[],monthEnd:[],
     opex:{rent:0,commission:0,salaries:0,epf:0,socso:0,eis:0,levy:0,ot:0,electricity:0,water:0,gas:0,marketing:0,maintenance:0,wifi:0,rubbish:0,possaas:0,accounting:0,repair:0},
     fin:{posGross:0},audit:[]};
   // 合并库存：同名品项数量与库存值相加，成本用加权
@@ -2766,7 +2964,7 @@ function buildAggregate(){
     b.moves.forEach(m=>agg.moves.push({...m}));
     b.staff&&b.staff.forEach(s=>agg.staff.push({...s,_branch:id}));
     b.payables.forEach(p=>agg.payables.push({...p}));
-    ['purchases','grn','transfers','staffLoans','wasteLog','offers','monthEnd'].forEach(k=>{(b[k]||[]).forEach(r=>agg[k].push({...r,_branch:id}));});
+    ['purchases','grn','transfers','staffLoans','wasteLog','offers','staffMeals','monthEnd'].forEach(k=>{(b[k]||[]).forEach(r=>agg[k].push({...r,_branch:id}));});
     b.items.forEach(it=>{
       if(!itemMap[it.name]){itemMap[it.name]={...it,qty:0,batches:[]};itemMap[it.name]._costQtySum=0;itemMap[it.name]._costSum=0;}
       const a=itemMap[it.name];a.qty+=it.qty;a._costSum+=it.qty*it.cost;a._costQtySum+=it.qty;
@@ -2963,7 +3161,7 @@ function renderTop(){
 }
 // 侧边栏菜单分组（ERP 结构，方便日后扩充）
 const MENU=[
-  ["营运 Operations",[["dash","💰","dash"],["health","⚠","health"],["sales","🧾","sales"],["proc","🔄","proc"],["ck","🏭","ck"],["temp","🌡","temp"]]],
+  ["营运 Operations",[["dash","💰","dash"],["sales","🧾","sales"],["proc","🔄","proc"],["ck","🏭","ck"],["temp","🌡","temp"],["health","⚠","health"]]],
   ["库存 Inventory",[["inv","📦","inv"],["expiry","🏷","expiry"],["bom","🍲","bom"],["monthend","📋","monthend"]]],
   ["财务 Finance",[["ap","💳","ap"],["opex","💵","opex"],["monthly","📅","monthly"]]],
   ["人事 HR",[["hr","👤","hr"],["attend","🕐","attend"],["schedule","📅","schedule"],["leave","🌴","leave"]]],
@@ -2977,7 +3175,7 @@ const FIN_GROUPS={
   opex:{label:'运营开销',pages:[['opex','本月开销'],['opexm','逐月录入'],['budget','预算对比']]},
   monthly:{label:'月结与分析',pages:[['monthly','月度核算'],['variance','成本差异'],['rank','各分店排行'],['menueng','菜单分析'],['report','报表']]}
 };
-function finGroupOf(p){return Object.keys(FIN_GROUPS).find(k=>FIN_GROUPS[k].pages.some(x=>x[0]===p))||'';}
+function finGroupOf(p){if(p==='opexlog')return 'opex';return Object.keys(FIN_GROUPS).find(k=>FIN_GROUPS[k].pages.some(x=>x[0]===p))||'';}
 function finTabs(p){
   const g=FIN_GROUPS[finGroupOf(p)];if(!g)return '';
   const vis=g.pages.filter(([k])=>pageAllowed(k));if(vis.length<2)return '';
@@ -3086,26 +3284,75 @@ function setDashRange(r){dashRange=r;render();}
    改进货成本→加权单价变→recipeCost变→COGS变→净利变。全链联动。
    未来接 POS：只需让 salesData() 回传 POS 推送的销量。 */
 function salesData(){return d().sales||[];}
+/* 手动营业额（mk187）：POS 每道菜销量还没导入时，可以手填「当月税前净营业额」（POS 报表的 NET SALES，不含 SST），存在 costConfig.revManual[月份]。
+   有 POS 导入的当月销量就一律用 POS；没有才用手填；都没有＝0（不借别的月）。内部都是含税数（×1.06），和原来 calcRevenue()/1.06 的算法一致。 */
+function revManualNet(m,b){b=b||d();const v=+(((b.costConfig||{}).revManual||{})[m]);return v>0?v:0;}
 function outletRevenue(id){const b=DB[id];if(!b)return 0;
   const ms=(b.monthlySales||{})[costMonth]||[];   // 每个月只看「那个月」POS 导入的销量（含税），没导入就是 0，不借别的月或旧资料
+  const man=revManualNet(costMonth,b);if(man>0)return man*1.06;   /* mk223：手填了 NET SALES 就优先用手填的 */
+  if(!ms.length)return 0;
   return ms.reduce((q,s)=>{const dc=(b.dishCosts||[]).find(x=>x.id===s.dishId);return q+(dc?(+dc.price||0)*(+s.qty||0):0);},0);}
-function revenueSrc(){return monthSales(costMonth).length?'pos':'none';}
-function calcRevenue(){ // 含税营业额：当月 POS 导入的销量 × 菜价（和月度核算同一个数）；当月没导入＝0
+function revenueSrc(){return revManualNet(costMonth)>0?'manual':(monthSales(costMonth).length?'pos':'none');}
+function calcRevenue(){ // 含税营业额：当月 POS 导入的销量 × 菜价（和月度核算同一个数）；没导入就用手填的净营业额×1.06；都没有＝0
+  const man=revManualNet(costMonth);if(man>0)return man*1.06;   /* mk223：手填的 NET SALES 优先（已扣整单折扣、作废、取消单，比每道菜加总准） */
   return monthSales(costMonth).length?monthlyPnL(costMonth).rev:0;
+}
+async function setRevManual(v){
+  if(isAgg()||!finWriter(curOutlet))return alert(LANG==="zh"?'这个岗位不能改营业额':'Not allowed');
+  const x=d();x.costConfig=x.costConfig||{};x.costConfig.revManual=x.costConfig.revManual||{};
+  const n=+v;const old=+x.costConfig.revManual[costMonth]||0;
+  if(!(n>0)){delete x.costConfig.revManual[costMonth];}else{x.costConfig.revManual[costMonth]=+n.toFixed(2);}
+  if(old!==(n>0?+n.toFixed(2):0))auditLog("手动营业额",monthLabel2(costMonth)+" 净营业额",old,n>0?n:0);
+  await save();render();
 }
 /* ===== 成本核算方式（牛室：主力单点/煮炒做BOM + 杂饭小菜月度核算）=====
    rate   ①成本率法：COGS = 净营业额 × 成本率%（当天/平时快速估算）
    period ②进销存实耗法：COGS = 月初库存 + 本月进货 − 月末库存（月底结真账，最准）
    bom    ③配方法：COGS = Σ(配方成本 × 销量)（招牌菜单品毛利）*/
-function costCfg(){
-  const c=(d().costConfig)||{};
-  return {mode:'period', rate:(c.rate!=null?c.rate:35), openStock:+c.openStock||0, closeStock:+c.closeStock||0, purOverride:(c.purOverride===''||c.purOverride==null)?null:+c.purOverride};
+function costCfg(m){
+  /* 月初/月末库存/本月进货（mk188）：每个月各自手填（存在 costConfig.stockByMonth[月份]={open,close,pur}，月份之间互不影响）；
+     没手填就自动读「月末盘点」：月初＝上个月最后一次月末盘点的金额合计，月末＝这个月的；都没有＝0（不乱估）。
+     mk187 以前的旧写法（costConfig 里直接放 openStock/closeStock/purOverride，没有月份）只对「利润大盘当前月」有效，
+     第一次再手填时会被搬进当前月、旧字段清掉。 */
+  m=m||costMonth;const c=(d().costConfig)||{};const bm=(c.stockByMonth||{})[m]||{};const flat=(m===costMonth);   // 旧写法没有月份，只当作利润大盘当前月的数
+  const fo=flat?(+c.openStock||0):0,fc=flat?(+c.closeStock||0):0,fp=flat?((c.purOverride===''||c.purOverride==null)?null:+c.purOverride):null;
+  const mo=+bm.open>0?+bm.open:fo,mc=+bm.close>0?+bm.close:fc;
+  const pur=(bm.pur!=null&&bm.pur!=='')?+bm.pur:fp;
+  let ao=0,ac=0;if(!mo){const v=monthEndValue(prevMonthOf(m));if(v>0)ao=v;}if(!mc){const v=monthEndValue(m);if(v>0)ac=v;}
+  return {mode:'period', rate:(c.rate!=null?c.rate:35), openStock:mo||ao, closeStock:mc||ac, openAuto:!mo&&ao>0, closeAuto:!mc&&ac>0,
+    legacy:!!(fo||fc||fp!=null)&&!((+bm.open>0)||(+bm.close>0)||bm.pur!=null), purOverride:pur};
 }
 // 食材成本率目标（每间店各自设；业主 2026-11-25：OKR 34%、PAPA 32%、PJ 37%，其余分店取中间值 34%）
-const FOOD_TARGET_DEFAULT={b1:34,b2:32,b3:37};
+const FOOD_TARGET_DEFAULT={b1:32,b2:32,b3:37};   /* 业主 2026-12-02 改：OKR 32%、PAPA 32%、PJ 37%（店里自己按「修改」设过的以设的为准） */
 function foodTarget(){const v=+(d().foodTarget);if(v>=10&&v<=70)return v;const o=FOOD_TARGET_DEFAULT[curOutlet];return o!=null?o:34;}
 function canEditTarget(){const R=['owner','hrmanager','area'];return R.includes(curRole)&&(!curUser||R.includes(curUser.role))&&!isAgg();}
 function foodStatus(pct,t){if(!(pct>0))return 'none';return pct<=t?'ok':pct<=t+2?'warn':'bad';}
+/* ============ 实际食材成本（mk197，照业主的成本表）============
+   实耗 ＝ 月初库存 ＋ 本月进货 － 月末库存
+   实际食材成本 ＝ 实耗 － 招待食材成本(ENT/Offer 售价 × entPct%，默认 35%) － 员工餐成本(「员工餐」页记的成本价)
+   食材成本率 ＝ 实际食材成本 ÷ 净营业额（食物+饮料+啤酒，不含 SST；进货里本来就含饮料啤酒，所以分母要含）
+   扣掉的这两样仍是店的开销：利润大盘把它们另列成两行费用，净利润不会变多。 */
+function entPct(){const v=+((d().costConfig||{}).entPct);return (v>0&&v<=100)?v:35;}
+function isStaffMealOffer(r){return /员工餐|Staff Meal/i.test(((r&&r.reason)||'')+' '+((r&&r.note)||''));}
+function foodDeduct(m){
+  m=m||costMonth;const inM=r=>String(r.date||'').slice(0,7)===m;const p=entPct();
+  const offs=(d().offers||[]).filter(inM);const base=offs.filter(r=>!isStaffMealOffer(r)).reduce((q,r)=>q+(+r.total||0),0);
+  const old=offs.filter(isStaffMealOffer);
+  const staff=(d().staffMeals||[]).filter(inM).reduce((q,r)=>q+(+r.cost||0),0);
+  return {entBase:base,entPct:p,ent:Math.round(base*p)/100,staff:Math.round(staff*100)/100,oldStaffN:old.length,oldStaffV:old.reduce((q,r)=>q+(+r.total||0),0)};
+}
+function foodCostFor(m){
+  m=m||costMonth;const cfg=costCfg(m);const pur=cfg.purOverride!=null?cfg.purOverride:purchasesOf(m);
+  const raw=Math.max(0,cfg.openStock+pur-cfg.closeStock);const dd=foodDeduct(m);
+  const actual=raw>0?Math.max(0,raw-dd.ent-dd.staff):0;
+  return {m,raw,pur,open:cfg.openStock,close:cfg.closeStock,ent:dd.ent,entBase:dd.entBase,entPct:dd.entPct,staff:dd.staff,actual,applied:raw-actual,oldStaffN:dd.oldStaffN,oldStaffV:dd.oldStaffV};
+}
+async function setEntPct(){
+  if(!canEditTarget()||!finWriter(curOutlet))return;const zh=LANG==="zh";
+  const v=prompt(zh?'招待/赠送的食材成本，按售价的百分之几算？（现在 '+entPct()+'%）':'ENT cost % of selling price',String(entPct()));if(v==null)return;
+  const n=+String(v).replace('%','').trim();if(!(n>0&&n<=100))return alert(zh?'请填 1 到 100 之间的数字':'1–100');
+  const old=entPct();await setCostParam('entPct',n);try{auditLog('改招待成本比例',nm(outletObj())+' '+old+'% → '+n+'%');}catch(e){}
+}
 async function setFoodTarget(){
   if(!canEditTarget())return;const zh=LANG==="zh";
   const v=prompt(zh?`${nm(outletObj())} 的食材成本率目标（%），现在是 ${foodTarget()}：`:'Target food cost %',String(foodTarget()));
@@ -3123,7 +3370,7 @@ function monthPurchases(){ // 本月进货金额（自动：采购进货 type=in
 function calcCOGS(){ // 依成本核算方式返回（整期金额，calcFin 再按日/周/月缩放）
   const cfg=costCfg();
   if(cfg.mode==='rate'){ return (calcRevenue()/1.06)*(cfg.rate/100); }
-  if(cfg.mode==='period'){ const pur=cfg.purOverride!=null?cfg.purOverride:monthPurchases(); return Math.max(0, cfg.openStock + pur - cfg.closeStock); }
+  if(cfg.mode==='period'){ return foodCostFor(costMonth).actual; }   // 实际食材成本（已扣招待、员工餐）
   const s=salesData(); // bom
   return s.reduce((sum,row)=>{const r=(d().recipes||[]).find(x=>x.id===row.recipeId);return sum+(r?recipeCost(r)*row.qty:0);},0);
 }
@@ -3143,17 +3390,18 @@ function monthEndRecs(m){ // 该月每家供应商「最后一次」月末盘点
 function monthEndValue(m){const r=monthEndRecs(m);return r?r.reduce((q,x)=>q+(+x.price||0),0):null;}
 function purchasesOf(m){let sum=0;(d().moves||[]).forEach(r=>{if(r.type==='in'&&String(r.date||'').slice(0,7)===m)sum+=(+r.amt||0);});(d().purchases||[]).forEach(r=>{if(String(r.date||'').slice(0,7)===m)sum+=(+r.price||0);});return sum;}
 function varianceFor(m){
-  const sales=monthSales(m),pnl=monthlyPnL(m),cfg=costCfg();
-  let close=monthEndValue(m),open=monthEndValue(prevMonthOf(m)),srcO='盘点',srcC='盘点';
-  if(m===costMonth){if(close==null&&cfg.closeStock>0){close=cfg.closeStock;srcC='手填';}if(open==null&&cfg.openStock>0){open=cfg.openStock;srcO='手填';}}
-  const pur=(m===costMonth&&cfg.purOverride!=null)?cfg.purOverride:purchasesOf(m);
+  const sales=monthSales(m),pnl=monthlyPnL(m),cfg=costCfg(m);   // 和利润大盘同一套规则：这个月手填的优先，没手填才读月末盘点
+  let close=cfg.closeStock>0?cfg.closeStock:null,open=cfg.openStock>0?cfg.openStock:null;
+  const srcO=cfg.openAuto?'盘点':'手填',srcC=cfg.closeAuto?'盘点':'手填';
+  const pur=cfg.purOverride!=null?cfg.purOverride:purchasesOf(m);
   const theo=sales.length?pnl.cogs:null;
-  const actual=(open!=null&&close!=null)?Math.max(0,open+pur-close):null;
-  const net=pnl.rev/1.06;
+  const actualRaw=(open!=null&&close!=null)?Math.max(0,open+pur-close):null;
+  const dd=foodDeduct(m);const actual=actualRaw==null?null:(actualRaw>0?Math.max(0,actualRaw-dd.ent-dd.staff):0);   // 扣掉招待、员工餐（理论成本只算卖出去的菜，这两样没卖，所以要扣才能比）
+  const net=revManualNet(m)>0?revManualNet(m):(pnl.rev>0?pnl.rev/1.06:0);
   const waste=(d().wasteLog||[]).filter(r=>(r.date||'').slice(0,7)===m).reduce((q,r)=>q+(+r.cost||0)*(+r.qty||0),0);
   const offer=(d().offers||[]).filter(r=>(r.date||'').slice(0,7)===m).reduce((q,r)=>q+(+r.total||0),0);
   const diff=(theo!=null&&actual!=null)?actual-theo:null;
-  return {m,sales:sales.length,theo,actual,open,close,srcO,srcC,pur,net,waste,offer,diff,diffPct:(diff!=null&&theo>0)?diff/theo*100:null};
+  return {m,sales:sales.length,theo,actual,actualRaw,entCost:dd.ent,staffMeal:dd.staff,open,close,srcO,srcC,pur,net,waste,offer,diff,diffPct:(diff!=null&&theo>0)?diff/theo*100:null};
 }
 function itemVarianceRows(m){
   const dishes=d().dishCosts||[],th={};
@@ -3180,8 +3428,8 @@ let _aiMsgs=[],_aiBusy=false;
 function aiMonthLine(m){
   const v=varianceFor(m),pnl=monthlyPnL(m);const net=pnl.rev/1.06;const pc=x=>(x!=null&&net>0)?(x/net*100).toFixed(1)+'%':'—';
   const parts=[`${m}：销量 ${num(pnl.orders)} 份`,`营业额(含税) ${money(pnl.rev)}`,`理论成本 ${v.theo==null?'—':money(v.theo)}（${pc(v.theo)}）`];
-  parts.push(v.actual==null?'实际成本：算不出（缺'+(v.close==null?'月底盘点 ':'')+(v.open==null?'上月底盘点':'')+'）':`实际成本 ${money(v.actual)}（${pc(v.actual)}）= 月初库存 ${money(v.open)} + 进货 ${money(v.pur)} − 月底库存 ${money(v.close)}`);
-  if(v.diff!=null)parts.push(`差异 ${v.diff>0?'+':''}${money(v.diff)}（${v.diffPct==null?'':(v.diffPct>0?'+':'')+v.diffPct.toFixed(1)+'%'}）；其中已记录报废 ${money(v.waste)}、招待赠送 ${money(v.offer)}`);
+  parts.push(v.actual==null?'实际成本：算不出（缺'+(v.close==null?'月底盘点 ':'')+(v.open==null?'上月底盘点':'')+'）':`实际成本 ${money(v.actual)}（${pc(v.actual)}）= 月初库存 ${money(v.open)} + 进货 ${money(v.pur)} − 月底库存 ${money(v.close)} = 实耗 ${money(v.actualRaw)}，再扣招待食材成本 ${money(v.entCost||0)}、员工餐 ${money(v.staffMeal||0)}`);
+  if(v.diff!=null)parts.push(`差异 ${v.diff>0?'+':''}${money(v.diff)}（${v.diffPct==null?'':(v.diffPct>0?'+':'')+v.diffPct.toFixed(1)+'%'}）；其中已记录报废 ${money(v.waste)}；实际成本已扣招待食材成本 ${money(v.entCost||0)}、员工餐 ${money(v.staffMeal||0)}`);
   return '- '+parts.join('；');
 }
 function aiBrief(oid){   // 一间店的简要体检（用来做「各分店对比」）
@@ -3324,7 +3572,7 @@ function openAi(){
       ${_aiMsgs.length?`<div style="text-align:right;margin-top:6px;"><button class="btn ghost sm" onclick="_aiMsgs=[];_aiExtra='';aiRender()">${zh?'清空对话':'Clear'}</button></div>`:''}</div>`);
   const mb=document.getElementById('mbox');if(mb)mb.classList.add('m-wide');aiRender();aiQuotaLoad();
 }
-const PAGE_HELP={"stockled": {"t": "库存流水", "s": "每样食材的进、出、盘点记录，一条一条列出来，库存对不上时用来查原因。\n绿色＋＝入库（进货单、中央厨房生产、调拨入）；红色－＝出库（报废、退货、调拨出）。\n灰色的「盘点」只是实盘记录，不会改库存。\n点某一行的品名，只看那一样；上面可以切换本月、上月、近 90 天、全部，也可以只看入库或出库。\n招待赠送不动库存，所以不在这里。\n这里是把各处记录合在一起看，系统没有另外一本总账，所以不显示「每一笔之后剩多少」。"}, "budget": {"t": "预算对比", "s": "每个开销类别设一个「每月预算」，对比实际花了多少。\n运营经理以上在每一项右边填「预算 RM」，每个月都用同一个数；店长只能看。\n实际数字来自「运营开销」（租金、水电、营销、维修、杂费等）。\n绿色＝没超；黄色＝超过 10% 以内；红色＝超过很多。\n执行董事、运营经理在最下面可以看到全部分店的预算和实际合计。\n预算没设的项目只显示实际，不会算超支。"}, "notif": {"t": "通知中心", "s": "把所有「该做的事」集中在一张清单里，不用一页一页去找。\n执行董事、运营经理看得到全部分店的待办；店长看自己店的。\n红色＝要处理（已经拖了），黄色＝要留意（快出问题）。\n点「去处理」会直接跳到那一页（会自动切到那间店）。\n点「今天先不管」会先收起来，只记在你这台手机，明天会自己回来。\n右上角的图标显示还有几项没处理。"}, "rank": {"t": "各分店排行", "s": "11 间分店放在一起比，最后有「全部分店合计」。\n每张卡：食材成本率（实际）、和目标差多少、净营业额、进货、报废。\n默认按「比目标」排：低于目标最多的排第一，超标最多的排最后。\n也可以改按成本率、营业额、报废率排。\n要有「销量」和「月末盘点」才算得出成本率，缺的店会写「资料不齐」，排在最后。\n只有执行董事、人事经理、运营经理看得到。"}, "dash": {"t": "利润大盘", "s": "看这间店这个月赚不赚钱的总览。\n成本率半圆表：食材成本占营业额的比例。黑色小线是这间店的「目标成本率」（每间店各自设，运营经理以上可在表下面点「修改」）；不超过目标算达标，超过 2% 以内变黄，更高变红。\n食材成本＝月初库存＋本月进货－月末库存，也就是真的用掉多少食材。\n下面是近 6 个月营业额对食材成本，还有各分店营业额的比较。\n这些数字来自「月度核算」「进货单」「月末盘点」，那几处没填，这里就会空，或不准。"}, "health": {"t": "运营健康", "s": "一页看这间店有哪些事该做、哪些快出问题。\n上面有两个标签：「通知中心」是待办清单（执行董事、运营经理看得到全部分店），「健康检查」是每一项检查的详细状况。\n通知中心：红色＝要处理，黄色＝要留意；按「去处理」直接跳到那一页（会自动切到那间店）；按「今天先不管」先收起来，明天会回来。\n健康检查：进货、价格变动、盘点、销量导入、成本差异、库存、订货单、调拨、应付、报废、请假、开销预算；选「全部分店」时要先选一间店才看得到。\n右上角的红圈数字，就是通知中心还没处理的数量。"}, "sales": {"t": "销售数据", "s": "记录每道菜卖了多少份，系统用「配方成本」算出营业额、食材成本和毛利。\n点右上「录入销量」，填每道菜的份数。\n每张卡显示：售价×份数、单份成本、成本率（绿＝好，黄＝偏高，红＝太高）。\n可以搜索菜名，或按营业额、销量、毛利排序。\n新 POS 没有接口，月底也可以在「月度核算」用「导入 POS 销售报表」一次导进来。"}, "inv": {"t": "库存", "s": "看每样食材现在还剩多少、值多少钱，按供应商分组。\n上面有两个标签：「库存」和「库存流水」。库存流水是每样食材的进、出、盘点记录，库存对不上时用来查原因。\n进货会自动加库存，卖出、报废、调拨会自动减。\n库存低于「最低库存」会标「低库存」；负数表示记录有问题，要查。\n「操作 ▾」里可以批量设定最低/标准库存。"}, "inv:sup": {"t": "库存 · 供应商品项", "s": "这家供应商的所有品项。\n每张卡显示：现有库存、单位成本、库存值，还有状态标签（低于最低、负库存、高于标准）。\n点品项可以改名称、成本，设最低/标准库存。\n库存数字平时由进货单自动更新，一般不用手改。"}, "proc": {"t": "采购进销", "s": "进销存的作业中心，进货、订货、损耗这些工作的入口都在这里。\n订货单：向供应商或中央厨房下单。订单进度：看订单走到哪一步。\n进货单：每天记收了什么货、多少钱。\n退货补货、报废损耗、招待赠送、跨店调拨、运营开销记录，各自一张卡。\n价格变动：进货价涨跌的提醒。点任何一张卡进去，卡片上的数字是这个月的进度。"}, "purchase": {"t": "进货单", "s": "每天记「收了什么货、什么价钱」，是算成本最重要的原始资料。\n点一家供应商 → 选月份 → 选日期 → 在品项旁填「数量」和「单价」（鱼类填「重量」和单价）。\n按中间的相机可以拍发票，系统读出来，你核对过才写入。\n单价比上次涨跌超过 5% 会标红或绿，提醒你看一下。\n收货当天就录，别等到月底。"}, "purchase:sup": {"t": "进货单 · 供应商", "s": "这家供应商的进货记录。\n上面选月份，再选日期，每个品项填「数量」和「单价」；鱼类供应商填「重量」。\n「Invoice No.」填发票单号，以后对账用。\n右上「拍照识别」可以拍发票自动填（系统猜的或没认出的货品不会自动勾，要自己选好品项再勾才会写入）；「操作 ▾」有新增品项、复制上一次进货、价格变动。\n运营经理以上可以长按月份，编辑或删除空的月份。"}, "grn": {"t": "退货补货", "s": "记录退货（退回给供应商）和补货（供应商补给你）。\n先选供应商 → 月份 → 新增一笔。\n每笔记：日期、品项、数量、金额、原因。\n可以按「退货 / 补货」筛选，按日期分组查看。"}, "waste2": {"t": "报废损耗", "s": "记录报废损耗：坏掉、过期、做错、掉在地上等被丢掉的东西。\n按月分开，每笔记：日期、物品、成本价、数量、原因、备注，总额＝成本价×数量。\n上面可以按原因筛选，看哪种原因损耗最多。\n记下来，「成本差异」才能解释钱去了哪里。"}, "offer": {"t": "招待赠送", "s": "记录招待和赠送：请客人吃、送客人、不收钱的东西。\n按月分开，每笔记：日期、收据号码、类别（ENT 招待 / Offer 赠送）、品项、当事人、金额。\n记下来，「成本差异」才能解释「为什么用了食材却没有收入」。"}, "transfer": {"t": "跨店调拨", "s": "店和店之间调货，或借人。\n要先「送出申请」，对方店批准后，双方的库存和记录才会真的变动。\n对方还没处理显示「待批准」；被拒绝显示「被拒绝」。\n要批准的话，要先切换到「被申请的那间店」才按得到。\n借调人力只是记录，不会移动员工档案。"}, "ordersheet": {"t": "订货单", "s": "向供应商下订货单。\n选一家供应商，在品项上填「数量」，填完按底部「下单」。\n下单会通知执行董事和运营经理确认。\n下单之后的进度（待确认 → 已确认 → 已发货 → 已收货）在「订单进度」看。\n中央厨房 (TCY OKR) 用的是带图片的订货表。"}, "orderinv": {"t": "订单发票", "s": "订货单被确认后会生成 Invoice，都集中在这里。\n点供应商 → 选月份 → 看 Invoice，可以打开查看或打印。\n只有运营经理以上才能删除 Invoice。\n这些 Invoice 也会带进「应付账款」去对账。"}, "ck": {"t": "中央厨房", "s": "中央厨房的生产成本和订货。\n填「大锅成本」和「分装包数」，系统自动算「单包成本」。\n订货表里填各分店要的数量，按「下单」提交。\n品项有图片，点图片可以放大。"}, "bom": {"t": "配方成本", "s": "设定每道菜的成本（配方成本），看每道菜赚多少。\n可以只填一个成本价，也可以列出用到的食材，让系统自动算。\n成本率颜色：蓝＝偏低，绿＝28–35% 达标，红＝偏高。\n红色的菜优先检查：是不是食材涨价了，或份量放太多。\n配方成本也会用在「成本差异」的理论成本。"}, "stock": {"t": "盘点", "s": "平时抽查盘点（每日或每周）：数实际库存，对照账面库存。\n每个品项填「实盘数量」，系统算出账面和实物差多少（隐性损耗）。\n差异大的会标红，优先找原因。\n页面上面的「盘点排程」可以设定每周或每月要盘点的提醒。\n月底算成本用的是上面切换到「月末盘点」。"}, "monthend": {"t": "月末盘点", "s": "盘点分两种，在页面上面切换：\n「月末盘点」：每月底盘点，把剩余库存填进来，用来算本月真正用掉的食材成本。选供应商 → 选日期（月底）→ 每个品项填剩余数量；单价自动用本月进货单价的中位数。\n「每日 / 每周盘点」：平时抽查，数实际库存对照账面，找出隐性损耗，还可以设每日、每周的盘点提醒。\n实耗成本＝月初库存＋本月进货－月末库存，月末盘点没填，成本就不准。每个月都要做。\n单位不同怎么办：盘点数量默认用「进货单位」（和进货单一样）。如果进货是「1 箱（12 个）」、月末只剩 2 个，点数量旁边的「单位换算」，设好 1 箱 = 12 个，以后选「个」直接填 2，系统自己换成 0.17 箱来算钱。换算的数字请自己确认对不对。"}, "opexm": {"t": "运营开销录入", "s": "逐月录入运营开销（租金、水电、营销、维修、杂费等）。\n点一个月份进去，直接填金额，按底部「保存本月」。\n只影响当月，不会串到别的月。\n带 🔗 的项目是从「运营开销记录」自动算的，不用手填。\n填好的数字会带进「运营开销」和「月度核算」算净利。"}, "opexlog": {"t": "运营开销记录", "s": "逐笔记零散开销的流水账（买小东西、维修、Wi-Fi 等）。\n按月分开，每笔记：类别、日期、Invoice No.、金额、备注。\n营销、维修、Wi-Fi 等类别会自动汇总进「运营开销」。\n它和「运营开销录入」不同：这里是一笔一笔的流水账，那边是整个月的表。"}, "ap": {"t": "应付账款&发票", "s": "应付账款：你欠供应商多少钱、付了没有。\n订货单确认后生成的 Invoice 会出现在这里。\n逐项核对：对照实际收到的货和发票，对的按 ✔，不对按 ✗。\n全部对完按「订单正确」；付款后，把「未付款」改成已付款。\n可以按供应商、月份看，对账用。\n上面有两个标签：「对账付款」和「订单发票」（订货单确认后生成的 Invoice）。"}, "opex": {"t": "运营开销", "s": "按月看和填运营开销（租金、水电、营销、维修、杂费等）。\n点一个月份进去，直接填金额。\n填好的数字会自动带进「损益表」和「月度核算」算净利。\n人工成本目前是手动填，系统不会自动从薪资算。\n上面有三个标签：「本月开销」、「逐月录入」（逐月填金额）和「预算对比」。"}, "monthly": {"t": "月度核算", "s": "把一个月的营业额、食材成本、开销放在一起，算出净利。\n先选月份，填当月销售；「操作 ▾ → 导入 POS 销售报表」可以一次导入。\n食材成本用实耗法：月初库存＋本月进货－月末盘点。\n看成本率、毛利、净利。杂饭、小菜没做配方的，靠这页兜底。\n上面有四个标签：「月度核算」、「成本差异」、「各分店排行」、「报表」，月底看成绩时常常一起看。"}, "variance": {"t": "成本差异", "s": "理论上该用多少食材钱，实际用了多少，差在哪。\n理论成本＝每道菜卖了几份×配方成本。\n实际成本＝月初库存＋本月进货－月末库存。\n差异＝实际－理论：正数表示用得比应该多，要查原因；接近 0 表示控制得好。\n3% 以内正常，3–8% 要留意，超过 8% 要处理（只是参考线）。\n资料不齐（没盘点、没配方）时，这页只会告诉你缺什么，不会乱编数字。"}, "report": {"t": "报表", "s": "用图和表看成本占比、盘点差异、损耗、呆滞货。\n概览：营业额和食材成本的趋势。\n成本占比：钱花在哪些食材上。\n盘点差异、损耗：哪里在漏钱。\n呆滞货：放太久没用掉的货，早点处理。"}, "pricechg": {"t": "价格变动", "s": "进货单价和上一次比，涨跌超过设定幅度（默认 5%）就会出现在这里。\n「多付」＝（新价－旧价）×这次数量。\n核对后可以：确认新价（接受涨价）、已追差价（已向供应商要回差额）、忽略。\n右上「操作 ▾」可以改提醒的幅度。"}, "hr": {"t": "员工档案", "s": "每位员工的基本资料。\n可以搜索、按职位筛选、排序。\n卡片上有年假使用进度条。\n只有运营经理以上才能新增、修改、删除。\n「登入邮箱」要填对，员工才能用自己的账号看自己的资料。"}, "attend": {"t": "打卡考勤", "s": "员工上下班打卡。\n大按钮会按状态变成「上班」或「下班」；打卡会检查手机的位置是不是在店里。\n上面显示在岗人数、本月时数；下面按日期看每个人的打卡记录。"}, "schedule": {"t": "排班", "s": "按周安排每位员工的班次。\n可以切换上周、本周、下周。\n手机一天一张卡，电脑一周七列。"}, "leave": {"t": "请假", "s": "员工提交请假，上级批准。\n员工：新增申请，等上级批准。\n店长、经理：在卡片上直接按「批准」或「拒绝」。\n可以按「待批准、已批、已拒」筛选。"}, "settings": {"t": "系统设置", "s": "账号、权限、界面和系统工具。\n账号权限：谁能用系统、是什么职位（运营经理以上才能管）。\n岗位权限编辑：每个职位能进哪些页面。\n界面风格：Default、机械风、中式风，还有音效开关。\n员工操作监察：看谁改了什么。\n版本更新：看当前版本、手动检查更新。"}};
+const PAGE_HELP={"staffmeal": {"t": "员工餐", "s": "记员工吃掉的食材「成本价」（不是售价），每天一笔或几笔都可以。\n这里记的钱，会从「利润大盘」的实耗食材成本里扣掉，得出「实际食材成本」。\n它仍然是店的开销：利润大盘会另列一行「员工餐成本」，所以净利润不会变多。\n招待赠送里原因写「员工餐」的旧记录不会重复扣，请改记到这里。\n结账锁定的月份不能再改。"}, "stockled": {"t": "库存流水", "s": "每样食材的进、出、盘点记录，一条一条列出来，库存对不上时用来查原因。\n绿色＋＝入库（进货单、中央厨房生产、调拨入）；红色－＝出库（报废、退货、调拨出）。\n灰色的「盘点」只是实盘记录，不会改库存。\n点某一行的品名，只看那一样；上面可以切换本月、上月、近 90 天、全部，也可以只看入库或出库。\n招待赠送不动库存，所以不在这里。\n这里是把各处记录合在一起看，系统没有另外一本总账，所以不显示「每一笔之后剩多少」。"}, "budget": {"t": "预算对比", "s": "每个开销类别设一个「每月预算」，对比实际花了多少。\n运营经理以上在每一项右边填「预算 RM」，每个月都用同一个数；店长只能看。\n实际数字来自「运营开销」（租金、水电、营销、维修、杂费等）。\n绿色＝没超；黄色＝超过 10% 以内；红色＝超过很多。\n执行董事、运营经理在最下面可以看到全部分店的预算和实际合计。\n预算没设的项目只显示实际，不会算超支。"}, "notif": {"t": "通知中心", "s": "把所有「该做的事」集中在一张清单里，不用一页一页去找。\n执行董事、运营经理看得到全部分店的待办；店长看自己店的。\n红色＝要处理（已经拖了），黄色＝要留意（快出问题）。\n点「去处理」会直接跳到那一页（会自动切到那间店）。\n点「今天先不管」会先收起来，只记在你这台手机，明天会自己回来。\n右上角的图标显示还有几项没处理。"}, "rank": {"t": "各分店排行", "s": "11 间分店放在一起比，最后有「全部分店合计」。\n每张卡：食材成本率（实际）、和目标差多少、净营业额、进货、报废。\n默认按「比目标」排：低于目标最多的排第一，超标最多的排最后。\n也可以改按成本率、营业额、报废率排。\n要有「销量」和「月末盘点」才算得出成本率，缺的店会写「资料不齐」，排在最后。\n只有执行董事、人事经理、运营经理看得到。"}, "dash": {"t": "利润大盘", "s": "看这间店这个月赚不赚钱的总览。\n成本率半圆表：食材成本占营业额的比例。黑色小线是这间店的「目标成本率」（每间店各自设，运营经理以上可在表下面点「修改」）；不超过目标算达标，超过 2% 以内变黄，更高变红。\n食材成本＝（月初库存＋本月进货－月末库存）－招待食材成本（招待售价×35%）－员工餐成本，再除以净营业额（食物＋饮料＋啤酒）。扣掉的两样会另列在损益表里，净利润不变。\n下面是近 6 个月营业额对食材成本，还有各分店营业额的比较。\n营业额：在「食材成本」下面手填当月「净营业额」（POS 报表的 NET SALES，不含 SST）就优先用它，因为它已扣掉整单折扣、作废、取消的单；没填才用导入的 POS 每道菜销量加起来。\n这些数字来自「月度核算」「进货单」「月末盘点」，那几处没填，这里就会空，或不准。"}, "health": {"t": "运营健康", "s": "一页看这间店有哪些事该做、哪些快出问题。\n上面有两个标签：「通知中心」是待办清单（执行董事、运营经理看得到全部分店），「健康检查」是每一项检查的详细状况。\n通知中心：红色＝要处理，黄色＝要留意；按「去处理」直接跳到那一页（会自动切到那间店）；按「今天先不管」先收起来，明天会回来。\n健康检查：进货、价格变动、盘点、销量导入、成本差异、库存、订货单、调拨、应付、报废、请假、开销预算；选「全部分店」时要先选一间店才看得到。\n右上角的红圈数字，就是通知中心还没处理的数量。"}, "sales": {"t": "销售数据", "s": "记录每道菜卖了多少份，系统用「配方成本」算出营业额、食材成本和毛利。\n点右上「录入销量」，填每道菜的份数。\n每张卡显示：售价×份数、单份成本、成本率（绿＝好，黄＝偏高，红＝太高）。\n可以搜索菜名，或按营业额、销量、毛利排序。\n新 POS 没有接口，月底也可以在「月度核算」用「导入 POS 销售报表」一次导进来。"}, "inv": {"t": "库存", "s": "看每样食材现在还剩多少、值多少钱，按供应商分组。\n上面有两个标签：「库存」和「库存流水」。库存流水是每样食材的进、出、盘点记录，库存对不上时用来查原因。\n进货会自动加库存，卖出、报废、调拨会自动减。\n库存低于「最低库存」会标「低库存」；负数表示记录有问题，要查。\n「操作 ▾」里可以批量设定最低/标准库存。"}, "inv:sup": {"t": "库存 · 供应商品项", "s": "这家供应商的所有品项。\n每张卡显示：现有库存、单位成本、库存值，还有状态标签（低于最低、负库存、高于标准）。\n点品项可以改名称、成本，设最低/标准库存。\n库存数字平时由进货单自动更新，一般不用手改。"}, "proc": {"t": "采购进销", "s": "进销存的作业中心，进货、订货、损耗这些工作的入口都在这里。\n订货单：向供应商或中央厨房下单。订单进度：看订单走到哪一步。\n进货单：每天记收了什么货、多少钱。\n退货补货、报废损耗、招待赠送、跨店调拨，各自一张卡。（运营开销记录已搬到「运营开销」页）\n价格变动：进货价涨跌的提醒。点任何一张卡进去，卡片上的数字是这个月的进度。"}, "purchase": {"t": "进货单", "s": "每天记「收了什么货、什么价钱」，是算成本最重要的原始资料。\n点一家供应商 → 选月份 → 选日期 → 在品项旁填「数量」和「单价」（鱼类填「重量」和单价）。\n按中间的相机可以拍发票，系统读出来，你核对过才写入。\n单价比上次涨跌超过 5% 会标红或绿，提醒你看一下。\n收货当天就录，别等到月底。"}, "purchase:sup": {"t": "进货单 · 供应商", "s": "这家供应商的进货记录。\n上面选月份，再选日期，每个品项填「数量」和「单价」；鱼类供应商填「重量」。\n「Invoice No.」填发票单号，以后对账用。\n右上「拍照识别」可以拍发票自动填（系统猜的或没认出的货品不会自动勾，要自己选好品项再勾才会写入）；「操作 ▾」有新增品项、复制上一次进货、价格变动。\n运营经理以上可以长按月份，编辑或删除空的月份。"}, "grn": {"t": "退货补货", "s": "记录退货（退回给供应商）和补货（供应商补给你）。\n先选供应商 → 月份 → 新增一笔。\n每笔记：日期、品项、数量、金额、原因。\n可以按「退货 / 补货」筛选，按日期分组查看。"}, "waste2": {"t": "报废损耗", "s": "记录报废损耗：坏掉、过期、做错、掉在地上等被丢掉的东西。\n按月分开，每笔记：日期、物品、成本价、数量、原因、备注，总额＝成本价×数量。\n上面可以按原因筛选，看哪种原因损耗最多。\n记下来，「成本差异」才能解释钱去了哪里。"}, "offer": {"t": "招待赠送", "s": "记录招待和赠送：请客人吃、送客人、不收钱的东西。\n按月分开，每笔记：日期、收据号码、类别（ENT 招待 / Offer 赠送）、品项、当事人、金额。\n记下来，「成本差异」才能解释「为什么用了食材却没有收入」。"}, "transfer": {"t": "跨店调拨", "s": "店和店之间调货，或借人。\n要先「送出申请」，对方店批准后，双方的库存和记录才会真的变动。\n对方还没处理显示「待批准」；被拒绝显示「被拒绝」。\n要批准的话，要先切换到「被申请的那间店」才按得到。\n借调人力只是记录，不会移动员工档案。"}, "ordersheet": {"t": "订货单", "s": "向供应商下订货单。\n选一家供应商，在品项上填「数量」，填完按底部「下单」。\n下单会通知执行董事和运营经理确认。\n下单之后的进度（待确认 → 已确认 → 已发货 → 已收货）在「订单进度」看。\n中央厨房 (TCY OKR) 用的是带图片的订货表。"}, "orderinv": {"t": "订单发票", "s": "订货单被确认后会生成 Invoice，都集中在这里。\n点供应商 → 选月份 → 看 Invoice，可以打开查看或打印。\n只有运营经理以上才能删除 Invoice。\n这些 Invoice 也会带进「应付账款」去对账。"}, "ck": {"t": "中央厨房", "s": "中央厨房的生产成本和订货。\n填「大锅成本」和「分装包数」，系统自动算「单包成本」。\n订货表里填各分店要的数量，按「下单」提交。\n品项有图片，点图片可以放大。"}, "bom": {"t": "配方成本", "s": "设定每道菜的成本（配方成本），看每道菜赚多少。\n可以只填一个成本价，也可以列出用到的食材，让系统自动算。\n成本率颜色：蓝＝偏低，绿＝28–35% 达标，红＝偏高。\n红色的菜优先检查：是不是食材涨价了，或份量放太多。\n配方成本也会用在「成本差异」的理论成本。"}, "stock": {"t": "盘点", "s": "平时抽查盘点（每日或每周）：数实际库存，对照账面库存。\n每个品项填「实盘数量」，系统算出账面和实物差多少（隐性损耗）。\n差异大的会标红，优先找原因。\n页面上面的「盘点排程」可以设定每周或每月要盘点的提醒。\n月底算成本用的是上面切换到「月末盘点」。"}, "monthend": {"t": "月末盘点", "s": "盘点分两种，在页面上面切换：\n「月末盘点」：每月底盘点，把剩余库存填进来，用来算本月真正用掉的食材成本。选供应商 → 选日期（月底）→ 每个品项填剩余数量；单价自动用本月进货单价的中位数。\n「每日 / 每周盘点」：平时抽查，数实际库存对照账面，找出隐性损耗，还可以设每日、每周的盘点提醒。\n实耗成本＝月初库存＋本月进货－月末库存，月末盘点没填，成本就不准。每个月都要做。\n也可以用 Excel：在「月末盘点」供应商列表按「导入 Excel 盘点」，选你每月底记库存的那份 Excel（有 ITEM / Uom / Unit Price / Qty 表头的），系统会逐项对上品项，对不上的你自己选，核对后才写入。像煤气、洗洁精、卷纸这类开销默认不导入。只写盘点记录，不会改库存数量。\n单位不同怎么办：盘点数量默认用「进货单位」（和进货单一样）。如果进货是「1 箱（12 个）」、月末只剩 2 个，点数量旁边的「单位换算」，设好 1 箱 = 12 个，以后选「个」直接填 2，系统自己换成 0.17 箱来算钱。换算的数字请自己确认对不对。"}, "opexm": {"t": "运营开销录入", "s": "逐月录入运营开销（租金、水电、营销、维修、杂费等）。\n点一个月份进去，直接填金额，按底部「保存本月」。\n只影响当月，不会串到别的月。\n带 🔗 的项目是从「运营开销记录」自动算的，不用手填。\n填好的数字会带进「运营开销」和「月度核算」算净利。"}, "opexlog": {"t": "运营开销记录", "s": "逐笔记零散开销的流水账（买小东西、维修、Wi-Fi 等）。\n按月分开，每笔记：类别、日期、Invoice No.、金额、备注。\n营销、维修、Wi-Fi 等类别会自动汇总进「运营开销」。\n它和「运营开销录入」不同：这里是一笔一笔的流水账，那边是整个月的表。\n入口在「运营开销」页、人工成本上面那一条。"}, "ap": {"t": "应付账款&发票", "s": "应付账款：你欠供应商多少钱、付了没有。\n订货单确认后生成的 Invoice 会出现在这里。\n逐项核对：对照实际收到的货和发票，对的按 ✔，不对按 ✗。\n全部对完按「订单正确」；付款后，把「未付款」改成已付款。\n可以按供应商、月份看，对账用。\n上面有两个标签：「对账付款」和「订单发票」（订货单确认后生成的 Invoice）。"}, "opex": {"t": "运营开销", "s": "按月看和填运营开销（租金、水电、营销、维修、杂费等）。\n点一个月份进去，直接填金额。\n填好的数字会自动带进「损益表」和「月度核算」算净利。\n人工成本：薪资总额和加班费手动填；EPF（13%）、SOCSO（1.75%）、EIS（0.2%）按薪资总额自动算，人头税按「外劳人数」×RM154 自动算；在「编辑」里有「自动 / 手动」两个选项：自动＝按马来西亚比例算；手动＝你自己算了填。\n上面有三个标签：「本月开销」、「逐月录入」（逐月填金额）和「预算对比」。\n人工成本上面那一条「运营开销记录（逐笔）」点进去可以一笔一笔记零散开销。"}, "monthly": {"t": "月度核算", "s": "把一个月的营业额、食材成本、开销放在一起，算出净利。\n先选月份，填当月销售；「操作 ▾ → 导入 POS 销售报表」可以一次导入。\n食材成本用实耗法：月初库存＋本月进货－月末盘点。\n看成本率、毛利、净利。杂饭、小菜没做配方的，靠这页兜底。\n上面有四个标签：「月度核算」、「成本差异」、「各分店排行」、「报表」，月底看成绩时常常一起看。"}, "variance": {"t": "成本差异", "s": "理论上该用多少食材钱，实际用了多少，差在哪。\n理论成本＝每道菜卖了几份×配方成本。\n实际成本＝月初库存＋本月进货－月末库存，再扣掉招待食材成本和员工餐（它们没卖出去，所以不在理论成本里）。\n差异＝实际－理论：正数表示用得比应该多，要查原因；接近 0 表示控制得好。\n3% 以内正常，3–8% 要留意，超过 8% 要处理（只是参考线）。\n资料不齐（没盘点、没配方）时，这页只会告诉你缺什么，不会乱编数字。"}, "report": {"t": "报表", "s": "用图和表看成本占比、盘点差异、损耗、呆滞货。\n概览：营业额和食材成本的趋势。\n成本占比：钱花在哪些食材上。\n盘点差异、损耗：哪里在漏钱。\n呆滞货：放太久没用掉的货，早点处理。"}, "pricechg": {"t": "价格变动", "s": "进货单价和上一次比，涨跌超过设定幅度（默认 5%）就会出现在这里。\n「多付」＝（新价－旧价）×这次数量。\n核对后可以：确认新价（接受涨价）、已追差价（已向供应商要回差额）、忽略。\n右上「操作 ▾」可以改提醒的幅度。"}, "hr": {"t": "员工档案", "s": "每位员工的基本资料。\n可以搜索、按职位筛选、排序。\n卡片上有年假使用进度条。\n只有运营经理以上才能新增、修改、删除。\n「登入邮箱」要填对，员工才能用自己的账号看自己的资料。"}, "attend": {"t": "打卡考勤", "s": "员工上下班打卡。\n大按钮会按状态变成「上班」或「下班」；打卡会检查手机的位置是不是在店里。\n上面显示在岗人数、本月时数；下面按日期看每个人的打卡记录。"}, "schedule": {"t": "排班", "s": "按周安排每位员工的班次。\n可以切换上周、本周、下周。\n手机一天一张卡，电脑一周七列。"}, "leave": {"t": "请假", "s": "员工提交请假，上级批准。\n员工：新增申请，等上级批准。\n店长、经理：在卡片上直接按「批准」或「拒绝」。\n可以按「待批准、已批、已拒」筛选。"}, "settings": {"t": "系统设置", "s": "账号、权限、界面和系统工具。\n账号权限：谁能用系统、是什么职位（运营经理以上才能管）。\n岗位权限编辑：每个职位能进哪些页面。\n界面风格：Default、机械风、中式风，还有音效开关。\n员工操作监察：看谁改了什么。\n版本更新：看当前版本、手动检查更新。"}};
 function helpKey(){
   const p=curPage;
   if(p==='purchase'&&selSupplier)return 'purchase:sup';
@@ -3412,7 +3660,7 @@ function healthChecks(){
    else{const a=Math.abs(v.diffPct);st=a<3?'ok':a<8?'warn':'bad';l1=zh?`上个月差异 ${v.diffPct>0?'+':''}${v.diffPct.toFixed(1)}%（${v.diff>0?'+':''}${money(v.diff)}）`:`Variance ${v.diffPct.toFixed(1)}%`;if(st!=='ok')todo=zh?`${monthLabel2(pm)}实际成本比理论${v.diff>0?'多':'少'} ${Math.abs(v.diffPct).toFixed(1)}%，查原因`:'Check variance';}
    add({k:'var',st,t:zh?'成本差异':'Cost variance',go:"nav('variance')",page:'variance',lines:[l1,zh?`理论 ${v.theo==null?'—':money(v.theo)} · 实际 ${v.actual==null?'—':money(v.actual)}`:''],todo});}
   // 5b 食材成本率 vs 目标（这间店自己的目标，运营经理以上可改）
-  {const cfg=costCfg(),pur=cfg.purOverride!=null?cfg.purOverride:monthPurchases(),cogs=Math.max(0,cfg.openStock+pur-cfg.closeStock),net=calcRevenue()/1.06,T=foodTarget();
+  {const cfg=costCfg(),cogs=foodCostFor(costMonth).actual,net=calcRevenue()/1.06,T=foodTarget();
    let st='info',l1,todo='';
    if(!(net>0)||!(cfg.closeStock>0)){l1=zh?`${monthLabel2(costMonth)}的销售额或月末库存还没填，算不出成本率`:'Sales or closing stock missing';}
    else{const pct=cogs/net*100,s=foodStatus(pct,T);st=s==='ok'?'ok':s==='warn'?'warn':'bad';l1=zh?`${monthLabel2(costMonth)}食材成本率 ${pct.toFixed(1)}% · 目标 ${T}%`:`Food cost ${pct.toFixed(1)}% vs ${T}%`;if(st!=='ok')todo=zh?`食材成本率比目标高 ${(pct-T).toFixed(1)}%，查进货价和损耗`:'Over target';}
@@ -3489,11 +3737,12 @@ function pgVarianceBody(){
   const mx=Math.max(1,v.theo||0,v.actual||0);
   const bar=(l,val,c)=>`<div class="cc-row"><span class="cc-l">${l}</span><span class="cc-bar"><i style="width:${val==null?0:Math.max(val>0?2:0,val/mx*100).toFixed(1)}%;background:${c}"></i></span><b class="cc-v">${val==null?'—':money(val)}</b></div>`;
   const pctOf=x=>(x!=null&&v.net>0)?(x/v.net*100).toFixed(1)+'%':'—';
-  const un=v.diff!=null?v.diff-v.waste-v.offer:null;
+  const un=v.diff!=null?v.diff-v.waste:null;   // 招待、员工餐已经从「实际成本」扣掉了，这里只再减报废
   const explain=v.diff==null?'':`<div class="card" style="padding:14px;margin:10px 0;"><div style="font-weight:800;margin-bottom:6px;">${zh?'差的这笔钱，可能去哪了':'Where did the gap go'}</div>
     <div class="cc-row"><span class="cc-l">${zh?'实际比理论':'Actual vs theory'}</span><span></span><b class="cc-v" style="color:${col(v.diff)}">${v.diff>0?'+':''}${money(v.diff)}</b></div>
     <div class="cc-row"><span class="cc-l">${zh?'已记录的报废':'Logged waste'}</span><span></span><b class="cc-v">${money(v.waste)}</b></div>
-    <div class="cc-row"><span class="cc-l">${zh?'已记录的招待赠送':'Logged offers'}</span><span></span><b class="cc-v">${money(v.offer)}</b></div>
+    <div class="cc-row"><span class="cc-l">${zh?'招待食材成本＋员工餐':'ENT cost + staff meals'}</span><span></span><b class="cc-v">${money((v.entCost||0)+(v.staffMeal||0))}</b></div>
+    <div class="mini" style="margin:-2px 0 6px;">${zh?'（这两样已经先从「实际成本」扣掉了，不会重复算）':''}</div>
     <div class="cc-row" style="border-top:1px dashed var(--line2);padding-top:6px;"><span class="cc-l"><b>${zh?'还说不清的':'Unexplained'}</b></span><span></span><b class="cc-v" style="color:${col(un)}">${un>0?'+':''}${money(un)}</b></div>
     <div class="mini" style="margin-top:8px;">${un>0?(zh?'这部分没有任何记录能解释：可能是没记的报废、出餐份量给多了、漏记的进货/调拨、盘点数错，或食材涨价。':'Not explained by any record.'):(zh?'差异已经能被报废/招待记录解释掉，或实际用得比理论省。':'Explained by logs.')}</div></div>`;
   const rows=itemVarianceRows(m);const rowsOk=rows.filter(r=>r.diffV!=null);
@@ -3507,13 +3756,25 @@ function pgVarianceBody(){
       <div class="kpi"><div class="k">${zh?'实际成本':'Actual'}</div><div class="v sm">${v.actual==null?'—':money(v.actual)}</div><div class="mini">${zh?'占营业额':'of sales'} ${pctOf(v.actual)}</div></div>
       <div class="kpi"><div class="k">${zh?'差异':'Variance'}</div><div class="v sm" style="color:${col(v.diff)}">${v.diff==null?'—':(v.diff>0?'+':'')+money(v.diff)}</div><div class="mini">${v.diffPct==null?'':`${v.diffPct>0?'+':''}${v.diffPct.toFixed(1)}% · <span class="pill ${lvCls[lv]}">${lvTxt[lv]}</span>`}</div></div></div>
     <div class="card" style="padding:14px;margin:10px 0;">${bar(zh?'理论成本':'Theory',v.theo,'var(--blue,#2a5fa0)')}${bar(zh?'实际成本':'Actual',v.actual,v.diff>0?'var(--red,#b42318)':'var(--green,#1e7a3b)')}
-      <div class="mini" style="margin-top:8px;">${zh?`月初库存 ${v.open==null?'—':money(v.open)}（${v.srcO}）＋ 本月进货 ${money(v.pur)} － 月底库存 ${v.close==null?'—':money(v.close)}（${v.srcC}）；营业额（不含 SST）${money(v.net)}`:''}</div></div>
+      <div class="mini" style="margin-top:8px;">${zh?`月初库存 ${v.open==null?'—':money(v.open)}（${v.srcO}）＋ 本月进货 ${money(v.pur)} － 月底库存 ${v.close==null?'—':money(v.close)}（${v.srcC}）${(v.entCost||v.staffMeal)?` ＝ 实耗 ${money(v.actualRaw)} － 招待食材成本 ${money(v.entCost||0)} － 员工餐 ${money(v.staffMeal||0)} ＝ 实际成本 ${money(v.actual)}`:''}；营业额（不含 SST）${money(v.net)}`:''}</div></div>
     ${explain}
     <div class="fb" style="margin-top:12px;"><h2 class="h" style="margin:0;font-size:15px;">${zh?'按食材看（只含配方里「关联原料」的食材）':'By ingredient'}</h2></div>
     ${rows.length?`<div class="mini" style="margin:4px 0 8px;">${zh?'理论该用＝销量 × 配方用量；实际＝上月底盘点量 ＋ 本月进货量 － 本月底盘点量。要单位一致才准（配方用量的单位要和进货/盘点的单位相同）。':''}${rowsOk.length?'':(zh?' <b>目前这些食材都没有盘点数量，算不出实际。</b>':'')}</div><div id="dvList" class="inv-grid">${itemCards}</div>`:`<div class="empty">${zh?'配方里还没有食材关联到库存品项，或这个月没有销量。到「配方成本」给每道菜的材料选好「关联原料」，这里就会按食材显示差异。':'No linked ingredients'}</div>`}`;
 }
 async function setCostMode(m){const x=d();x.costConfig=x.costConfig||{};x.costConfig.mode=m;await save();render();}
-async function setCostParam(f,v){const x=d();x.costConfig=x.costConfig||{};x.costConfig[f]=v;await save();render();}
+async function setCostParam(f,v){const x=d();const o=x.costConfig=x.costConfig||{};
+  if(f!=='openStock'&&f!=='closeStock'&&f!=='purOverride'){o[f]=v;await save();render();return;}
+  const key={openStock:'open',closeStock:'close',purOverride:'pur'}[f];
+  if(!o.stockByMonth){   // 第一次按月份存：把旧写法（没有月份的）搬进当前月，再清掉旧字段，不丢当前月已经填的数
+    o.stockByMonth={};const e={};
+    if(+o.openStock>0)e.open=+o.openStock;if(+o.closeStock>0)e.close=+o.closeStock;if(o.purOverride!==''&&o.purOverride!=null)e.pur=+o.purOverride;
+    if(Object.keys(e).length)o.stockByMonth[costMonth]=e;
+    delete o.openStock;delete o.closeStock;delete o.purOverride;}
+  const e=o.stockByMonth[costMonth]=o.stockByMonth[costMonth]||{};
+  if(key==='pur'){if(v===''||v==null||isNaN(+v))delete e.pur;else e.pur=+v;}
+  else{if(+v>0)e[key]=+v;else delete e[key];}
+  if(!Object.keys(e).length)delete o.stockByMonth[costMonth];
+  await save();render();}
 function dashDays(){   // 折算用的天数：当月＝到今天为止的天数；以前的月份＝那个月的实际天数
   const m=String(costMonth||'').match(/^(\d{4})-(\d{2})$/);if(!m)return 30;
   if(costMonth===TODAY.slice(0,7))return Math.max(1,+TODAY.slice(8,10));
@@ -3530,15 +3791,17 @@ function calcFin(){
   const waste=wm;const ent=(x.offers||[]).filter(r=>(r.date||'').slice(0,7)===costMonth).reduce((s,r)=>s+(+r.total||0),0)*mult;
   // 运营开销：用「当月」那份（运营开销页选的月份，和「运营开销」「月度核算」同一个数）；以前误用「默认模板」，清掉当月数字后这里还是旧数
   const mc=(x.monthClose||{})[costMonth];const opex=((mc&&mc.locked&&mc.opex!=null)?mc.opex:opexTotal(costMonth))*mult;
-  const netProfit=grossProfit-opex;
-  return {gross,net,sst,cogs,grossProfit,waste,ent,opex,netProfit,foodPct:net?cogs/net*100:0,netPct:net?netProfit/net*100:0};
+  const fc=costCfg().mode==='period'?foodCostFor(costMonth):null;   // 招待食材成本、员工餐：从食材成本里扣掉，但仍是店的开销，另列两行费用，净利润不变
+  const entCost=fc?fc.ent*mult:0,staffCost=fc?fc.staff*mult:0,dedApplied=fc?fc.applied*mult:0;
+  const netProfit=grossProfit-opex-dedApplied;
+  return {gross,net,sst,cogs,grossProfit,waste,ent,entCost,staffCost,dedApplied,opex,netProfit,foodPct:net?cogs/net*100:0,netPct:net?netProfit/net*100:0};
 }
 /* 食材成本（只用一种：实耗法＝月初库存＋本月进货−月末库存；SUPY 的 Actual food cost）+ 图表 */
 function _arc(cx,cy,r,a0,a1){const pt=a=>[cx+r*Math.cos(Math.PI-a*Math.PI),cy-r*Math.sin(Math.PI-a*Math.PI)];const p0=pt(a0),p1=pt(a1);return `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}A${r} ${r} 0 0 1 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`;}
 function dashCostHTML(){
   const zh=LANG==="zh";const cfg=costCfg();const autoPur=monthPurchases();
-  const pur=cfg.purOverride!=null?cfg.purOverride:autoPur;const cogs=Math.max(0,cfg.openStock+pur-cfg.closeStock);
-  const netM=calcRevenue()/1.06;const pct=netM>0?cogs/netM*100:0;
+  const fc=foodCostFor(costMonth);const pur=fc.pur;const cogs=fc.actual;
+  const netM=calcRevenue()/1.06;const pct=netM>0?cogs/netM*100:0;const pctBefore=netM>0?fc.raw/netM*100:0;
   const T=foodTarget(),stt=foodStatus(pct,T);const col=stt==='none'?'var(--grey)':stt==='ok'?'var(--green)':stt==='warn'?'var(--amber)':'var(--red)';
   const MAX=50,fr=v=>Math.min(1,Math.max(0,v/MAX));
   const gauge=`<svg viewBox="0 0 200 118" class="cc-gauge"><path d="${_arc(100,100,78,0,1)}" fill="none" stroke="var(--soft)" stroke-width="16" stroke-linecap="round"/>
@@ -3547,17 +3810,23 @@ function dashCostHTML(){
     <text x="100" y="86" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">${pct.toFixed(1)}%</text>
     <text x="100" y="106" text-anchor="middle" font-size="11" fill="var(--grey)">${zh?'食材成本率':'Food cost %'}</text>
     <text x="14" y="116" font-size="10" fill="var(--grey)">0</text><text x="176" y="116" font-size="10" fill="var(--grey)">${MAX}%</text></svg>`;
-  const rows=[[zh?'月初库存':'Opening',cfg.openStock,'var(--blue)','+'],[zh?'本月进货':'Purchases',pur,'var(--amber)','+'],[zh?'月末库存':'Closing',cfg.closeStock,'var(--grey)','−'],[zh?'实耗食材成本':'Food cost',cogs,col,'=']];
-  const mx=Math.max(1,cfg.openStock+pur,cogs,cfg.closeStock);
-  const bars=rows.map(([l,v,c,sg])=>`<div class="cc-row"><span class="cc-l">${sg} ${l}</span><span class="cc-bar"><i style="width:${Math.max(v>0?2:0,v/mx*100).toFixed(1)}%;background:${c}"></i></span><b class="cc-v">${money(v)}</b></div>`).join('');
+  const rows=[[zh?'月初库存':'Opening',cfg.openStock,'var(--blue)','+'],[zh?'本月进货':'Purchases',pur,'var(--amber)','+'],[zh?'月末库存':'Closing',cfg.closeStock,'var(--grey)','−'],[zh?'实耗（用掉的食材）':'Consumed',fc.raw,'var(--ink)','=']];
+  if(fc.ent>0||fc.staff>0){rows.push([zh?`招待食材成本（售价×${fc.entPct}%）`:'ENT cost',fc.ent,'var(--grey)','−'],[zh?'员工餐成本':'Staff meals',fc.staff,'var(--grey)','−']);}
+  rows.push([zh?'实际食材成本':'Food cost',cogs,col,'=']);
+  const mx=Math.max(1,cfg.openStock+pur,fc.raw,cfg.closeStock);
+  const bars=rows.map(([l,v,c,sg])=>`<div class="cc-row stk"><span class="cc-l">${sg} ${l}</span><span class="cc-bar"><i style="width:${Math.max(v>0?2:0,v/mx*100).toFixed(1)}%;background:${c}"></i></span><b class="cc-v">${money(v)}</b></div>`).join('');
   return `<div class="fb" style="margin-top:6px;"><h2 class="h" style="margin:0;">${zh?"食材成本":"Food Cost"} <span class="tag">${monthLabel2(costMonth)}</span></h2></div>
     <div class="card" style="padding:16px;margin:8px 0 12px;">
       <div class="cc-wrap"><div class="cc-g">${gauge}<div class="mini" style="text-align:center;">${zh?`目标 <b>${T}%</b>`:`Target ${T}%`}${canEditTarget()?` · <a href="#" onclick="setFoodTarget();return false;" style="text-decoration:underline;">${zh?'修改':'edit'}</a>`:''}</div><div class="mini" style="text-align:center;margin-top:2px;color:${col};font-weight:700;">${stt==='none'?'':stt==='ok'?(zh?`达标（比目标低 ${(T-pct).toFixed(1)}%）`:'On target'):(zh?`比目标高 ${(pct-T).toFixed(1)}%`:`${(pct-T).toFixed(1)}% over`)}</div></div><div class="cc-b">${bars}<div class="mini" style="margin-top:8px;">${zh?`净营业额 ${money(netM)} · 实耗 ÷ 净营业额 = 成本率`:`Net sales ${money(netM)}`}</div></div></div>
+      <div class="mini" style="margin-top:10px;">${zh?`食材成本率 ＝ 实际食材成本 ÷ 净营业额（食物＋饮料＋啤酒，不含 SST）。${(fc.ent>0||fc.staff>0)&&netM>0?`扣除前 <b>${pctBefore.toFixed(1)}%</b> → 扣除后 <b>${pct.toFixed(1)}%</b>。`:''}招待按售价 ${fc.entPct}% 当成本${(canEditTarget()&&finWriter(curOutlet))?` · <a href="#" onclick="setEntPct();return false;" style="text-decoration:underline;">修改</a>`:''}；员工餐到「采购进销 → 员工餐」记成本价。`:''}${fc.oldStaffN?(zh?`<br><span style="color:var(--amber);">招待赠送里另有 ${fc.oldStaffN} 笔原因写「员工餐」的记录（售价 ${money(fc.oldStaffV)}），没有算进扣除，避免重复；请改记到「员工餐」页。</span>`:''):''}</div>
       <div class="grid g3 cc-in" style="margin-top:14px;">
         <label>${zh?"月初库存 RM":"Opening RM"}<input type="number" inputmode="decimal" step="0.01" value="${cfg.openStock}" onchange="setCostParam('openStock',+this.value)"></label>
         <label>${zh?"本月进货 RM":"Purchases RM"}<input type="number" inputmode="decimal" step="0.01" placeholder="${autoPur.toFixed(2)}" value="${cfg.purOverride!=null?cfg.purOverride:''}" onchange="setCostParam('purOverride',this.value)"></label>
         <label>${zh?"月末库存 RM":"Closing RM"}<input type="number" inputmode="decimal" step="0.01" value="${cfg.closeStock}" onchange="setCostParam('closeStock',+this.value)"></label></div>
-      <div class="mini" style="margin-top:8px;">${zh?`本月进货留空＝自动取 ${monthLabel2(costMonth)} 的进货单（现在 ${money(autoPur)}）。月底盘点后填「月末库存」就出真账。`:`Leave purchases empty to use the month's purchases.`}</div>
+      ${cfg.legacy?`<div class="mini" style="margin-top:6px;color:var(--amber);">${zh?'上面有旧的手填数（以前版本填的，不分月份）。想改成按月份自动读月末盘点：把月初、月末库存清成 0 再重填。':''}</div>`:''}
+      ${(cfg.openAuto||cfg.closeAuto)?`<div class="mini" style="margin-top:6px;color:var(--green);">${zh?`${cfg.openAuto?'月初库存＝上个月月末盘点':''}${cfg.openAuto&&cfg.closeAuto?'；':''}${cfg.closeAuto?'月末库存＝本月月末盘点':''}（自动读取；要改就直接在上面填，填的数优先，清成 0 就回到自动）`:''}</div>`:''}
+      <div class="grid g3 cc-in" style="margin-top:10px;"><label style="grid-column:1/-1;">${zh?`${monthLabel2(costMonth)} 净营业额 RM（POS 报表的 NET SALES，不含 SST）`:`Net sales RM (excl. SST)`}<input type="number" inputmode="decimal" step="0.01" value="${revManualNet(costMonth)||''}" placeholder="${zh?'填了就优先用这个数（比 POS 每道菜加总准）':'manual'}" ${(isAgg()||!finWriter(curOutlet))?'disabled':''} onchange="setRevManual(this.value)"></label></div>
+      <div class="mini" style="margin-top:8px;">${zh?`本月进货留空＝自动取 ${monthLabel2(costMonth)} 的进货单（现在 ${money(autoPur)}），注意自动数会把洗洁精、煤气这类开销也算进去，要的话请手填「本月进货」。月底盘点后填「月末库存」就出真账。营业额：手填了净营业额（NET SALES）就优先用手填的；没填才用导入的 POS 每道菜销量加起来。`:`Leave purchases empty to use the month's purchases.`}</div>
     </div>`;
 }
 function pgDash(){
@@ -3575,8 +3844,9 @@ function pgDash(){
       <button class="${dashRange==='month'?'active':''}" onclick="setDashRange('month')">${LANG==="zh"?"月":"Month"}</button>
     </div>
   </div>
+  <div class="seg mtabs" style="margin:6px 0 12px;">${availMonths().map(mm=>`<button class="${mm===costMonth?'active':''}" onclick="setCostMonth('${mm}')">${monthLabel2(mm)}${monthLocked(mm)?' 🔒':''}</button>`).join('')}</div>
   <div class="grid g4">
-    <div class="kpi"><div class="k">${LANG==="zh"?"净营业额 (剥离SST)":"Net Sales"}</div><div class="v sm pos">${money(f.net)}</div><div class="s mini">${LANG==="zh"?"含税":"Incl."} ${money(f.gross)}</div><div class="mini" style="margin-top:3px;opacity:.8;">${(()=>{const s=revenueSrc();return LANG==="zh"?(s==='pos'?`来自 POS 导入的${monthLabel2(costMonth)}销量`:`${monthLabel2(costMonth)}还没有导入销量（月度核算导入 POS 报表后会自动显示）`):'';})()}</div></div>
+    <div class="kpi"><div class="k">${LANG==="zh"?"净营业额 (剥离SST)":"Net Sales"}</div><div class="v sm pos">${money(f.net)}</div><div class="s mini">${LANG==="zh"?"含税":"Incl."} ${money(f.gross)}</div><div class="mini" style="margin-top:3px;opacity:.8;">${(()=>{const s=revenueSrc();return LANG==="zh"?(s==='pos'?`来自 POS 导入的${monthLabel2(costMonth)}销量`:s==='manual'?`${monthLabel2(costMonth)}手填的净营业额（导入 POS 销量后会改用 POS）`:`${monthLabel2(costMonth)}还没有营业额（导入 POS 销量，或在下面「食材成本」里手填净营业额）`):'';})()}</div></div>
     <div class="kpi"><div class="k">${LANG==="zh"?"毛利润":"Gross Profit"}</div><div class="v sm">${money(f.grossProfit)}</div><div class="s mini">${LANG==="zh"?"成本率":"Food%"} ${f.foodPct.toFixed(1)}%</div></div>
     <div class="kpi"><div class="k">${LANG==="zh"?"净利润":"Net Profit"}</div><div class="v sm ${f.netProfit>=0?'pos':'neg'}">${money(f.netProfit)}</div><div class="s ${f.netProfit>=0?'pos':'neg'}">${LANG==="zh"?"净利率":"Margin"} ${f.netPct.toFixed(1)}%</div><div class="mini" style="margin-top:4px;">${LANG==="zh"?`毛利 ${money(f.grossProfit)} − 开销 ${money(f.opex)}`:''}</div></div>
     <div class="kpi"><div class="k">${LANG==="zh"?"SST 6% 代收":"SST 6%"}</div><div class="v sm warnc">${money(f.sst)}</div><div class="s mini">${LANG==="zh"?"需另存缴税":"Set aside"}</div></div>
@@ -3594,7 +3864,7 @@ function pgDash(){
     <div class="row tot"><span>= ${LANG==="zh"?"月净利 Net":"Net"}</span><span class="${mp.net>=0?'pos':'r-neg'}">${money(mp.net)}</span></div>
     <div class="row"><span>${LANG==="zh"?"成本率 / 毛利率 / 净利率":"Food/GM/Net%"}</span><b style="color:${cpc}">${mp.foodPct.toFixed(1)}% / ${mp.margin.toFixed(1)}% / ${mp.netPct.toFixed(1)}%</b></div>
   </div>
-  <button class="btn ghost block sm" style="margin:8px 0 4px;" onclick="nav('monthly')">📅 ${LANG==="zh"?"打开月度核算（9月对9月，按月锁定）":"Open Monthly Costing"}</button>`;})()}
+  <button class="btn ghost block sm" style="margin:8px 0 4px;" onclick="nav('monthly')">📅 ${LANG==="zh"?"打开月度核算":"Open Monthly Costing"}</button>`;})()}
   <h2 class="h">📋 ${LANG==="zh"?"损益表":"P&L Statement"} <span class="tag">${rangeLabel[dashRange]||""}</span></h2>
   <div class="pl">
     <div class="row"><span>${LANG==="zh"?"POS 含税营业额":"POS Gross Sales"}</span><b>${money(f.gross)}</b></div>
@@ -3603,7 +3873,8 @@ function pgDash(){
     <div class="row ind"><span>− ${LANG==="zh"?"食材成本 COGS":"COGS"}</span><span class="r-neg">${money(f.cogs)}</span></div>
     <div class="row"><span>= ${LANG==="zh"?"毛利润":"Gross Profit"}</span><b>${money(f.grossProfit)}</b></div>
     <div class="row ind"><span>− ${LANG==="zh"?"运营开销 OpEx":"OpEx"} <span class="mini">(${monthLabel2(costMonth)})</span></span><span class="r-neg">${money(f.opex)}</span></div>
-    <div class="row ind"><span class="mini">${LANG==="zh"?`报废 ${money(f.waste)}、招待赠送 ${money(f.ent)} 已经包含在上面的食材成本里（实耗法），不再另外扣`:''}</span><span></span></div>
+    ${f.dedApplied>0?`<div class="row ind"><span>− ${LANG==="zh"?"招待食材成本":"ENT cost"}</span><span class="r-neg">${money(f.entCost)}</span></div><div class="row ind"><span>− ${LANG==="zh"?"员工餐成本":"Staff meals"}</span><span class="r-neg">${money(f.staffCost)}</span></div>`:''}
+    <div class="row ind"><span class="mini">${LANG==="zh"?`报废 ${money(f.waste)} 已经包含在食材成本里（实耗法），不再另外扣；招待、员工餐从食材成本里拿出来另列，净利润不变`:''}</span><span></span></div>
     <div class="row tot"><span>= ${LANG==="zh"?"净利润 Net Profit":"Net Profit"}</span><span class="${f.netProfit>=0?'pos':'r-neg'}">${money(f.netProfit)}</span></div>
   </div>
 
@@ -3779,7 +4050,7 @@ function pgProc(){
   if(can('transfer'))cards.push(["transfer","🔁",LANG==="zh"?"跨店调拨":"Transfer",LANG==="zh"?"物品调拨 + 人力借调":"Items + staff loans",var_navy()]);
   if(can('waste'))cards.push(["waste2","🗑",LANG==="zh"?"报废损耗":"Wastage",LANG==="zh"?"成本×数量 · 原因备注":"Cost × qty · reason",var_red()]);
   if(can('ent'))cards.push(["offer","🎁",LANG==="zh"?"招待 / 赠送":"Offers",LANG==="zh"?"ENT/Offer · 负责人":"ENT/Offer · in-charge",var_amber()]);
-  if(can('opex'))cards.push(["opexlog","🧾",LANG==="zh"?"运营开销记录":"OpEx Log",LANG==="zh"?"营销/维修/杂费 · 按月流水账":"Marketing/Maintenance/Misc · monthly log",var_teal()]);
+  if(can('ent'))cards.push(["staffmeal","🍲",LANG==="zh"?"员工餐":"Staff Meals",LANG==="zh"?"记成本价 · 从食材成本里扣":"Cost · deducted from food cost",var_green()]);
   // 月末盘点已移到侧栏「库存」组（原盘点位置），此处不再重复卡片
   return `
   <h2 class="h" style="margin-top:2px;">🔄 ${LANG==="zh"?"进销存作业":"Operations"} <span class="tag">v${BUILD}</span></h2>
@@ -4033,7 +4304,7 @@ function pgOrderInvBody(){
   // 二级：供应商 → 月份标签 + Invoice 卡片（合并成一页）
   const ords=(groups[oiSel]||[]);
   const mMap={};ords.forEach(o=>{const m=oiMonthOf(o);(mMap[m]=mMap[m]||[]).push(o);});
-  const months=Object.keys(mMap).sort().reverse();
+  const months=Object.keys(mMap).filter(monthOK).sort().reverse();
   const cur=(oiMonth&&mMap[oiMonth])?oiMonth:months[0];
   const list=(mMap[cur]||[]).sort((a2,b2)=>(b2.confirmedAt||b2.ts)-(a2.confirmedAt||a2.ts));
   const chips=`<div class="seg mtabs nox">${months.map(m=>`<button class="${m===cur?'active':''}" onclick="setOiMonth('${m}')">${monthLabel2(m)} <span class="mini">${mMap[m].length}</span></button>`).join('')}</div>`;
@@ -4060,7 +4331,10 @@ function setDcSearch(v){dcSearch=(v||'').trim();render();}
 let costMonth = TODAY.slice(0,7);
 function setCostMonth(m){costMonth=m;render();window.scrollTo(0,0);}
 function monthLabel2(m){if(!m)return '';const[y,mm]=m.split('-');return LANG==="zh"?(y+"年"+(+mm)+"月"):m;}
-function availMonths(){const s=new Set([costMonth,TODAY.slice(0,7)]);(d().purchases||[]).forEach(r=>{if(r.date)s.add(r.date.slice(0,7));});Object.keys(d().monthlySales||{}).forEach(m=>s.add(m));Object.keys(d().monthClose||{}).forEach(m=>s.add(m));Object.keys(d().opexByMonth||{}).forEach(m=>s.add(m));return [...s].filter(Boolean).sort().reverse();}
+/* 系统从 2026 年 11 月开始正式用（业主 2026-12-03）：所有月份标签只显示 2026-11 以后的月份；更早的记录（例如打错年份的、测试留下的）不删，只是不显示、不进任何月份选择。 */
+const MONTH_FLOOR='2026-09';
+function monthOK(m){return !!m&&String(m).slice(0,7)>=MONTH_FLOOR;}
+function availMonths(){const s=new Set([costMonth,TODAY.slice(0,7)]);(d().purchases||[]).forEach(r=>{if(r.date)s.add(r.date.slice(0,7));});Object.keys(d().monthlySales||{}).forEach(m=>s.add(m));Object.keys(d().monthClose||{}).forEach(m=>s.add(m));Object.keys(d().opexByMonth||{}).forEach(m=>s.add(m));(d().monthEnd||[]).forEach(r=>{if(r.date)s.add(r.date.slice(0,7));});return [...s].filter(monthOK).sort().reverse();}
 function monthLocked(m){const mc=(d().monthClose||{})[m];return !!(mc&&mc.locked);}
 function monthAvgPrice(month,item){ // 原料当月加权平均进价（锁定后取归档值）
   const mc=(d().monthClose||{})[month];
@@ -4169,14 +4443,16 @@ function posGuessCols(rows){
   let hi=0,best=-1;for(let i=0;i<Math.min(15,rows.length);i++){const n=rows[i].filter(c=>String(c).trim()!==''&&isNaN(posNum(c))||/[A-Za-z一-鿿]/.test(String(c))).length;if(n>best){best=n;hi=i;}}
   const head=rows[hi].map(x=>String(x).trim().toLowerCase());
   const find=re=>head.findIndex(h=>re.test(h));
-  return {hi,name:find(/item|product|dish|menu|description|name|菜|品名|商品|名称|项目/),qty:find(/qty|quantity|sold|count|份|数量|销量|件/),amt:find(/amount|sales|total|revenue|value|金额|销售额|营业额|合计|小计/)};
+  return {hi,name:find(/item|product|dish|menu|description|desc|name|菜|品名|商品|名称|项目/),qty:find(/qty|quantity|sold|count|份|数量|销量|件/),amt:find(/amount|sales|total|revenue|value|@\(?rm|金额|销售额|营业额|合计|小计/)};
 }
 function posNorm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9一-鿿]+/g,'');}
 function posBigrams(t){const n=posNorm(t),o=new Set();for(let i=0;i<n.length-1;i++)o.add(n.slice(i,i+2));if(n.length===1)o.add(n);return o;}
 function posMatchDish(name){
   const dishes=d().dishCosts||[];const key=posNorm(name);if(!key)return null;
   const al=(d().posAlias||{})[key];if(al&&dishes.find(x=>x.id===al))return {id:al,how:'alias'};
+  {const pm=String(name).match(/\[([A-Za-z0-9.]+)\]/);if(pm){const dp=dishes.find(x=>x.pcode&&String(x.pcode).toLowerCase()===pm[1].toLowerCase());if(dp)return {id:dp.id,how:'exact'};}}   /* 新 POS 编号 */
   for(const dc of dishes){if([dc.cn,dc.en,dc.code,((dc.code||'')+' '+(dc.cn||''))].some(v=>v&&posNorm(v)===key))return {id:dc.id,how:'exact'};}
+  const cm=String(name).match(/\[([A-Za-z0-9.]+)\]/);if(cm){const dc=dishes.find(x=>x.code&&String(x.code).toLowerCase()===cm[1].toLowerCase());if(dc)return {id:dc.id,how:'code'};}   /* 只有编号对上：可能是同一道菜，也可能是新旧菜单编号撞了，所以不自动勾，要人确认 */
   const a=posBigrams(name);if(!a.size)return null;let best=null,bs=0;
   for(const dc of dishes){for(const v of [dc.cn,dc.en]){const b=posBigrams(v);if(!b.size)continue;let x=0;a.forEach(g=>{if(b.has(g))x++;});const sc=x/Math.min(a.size,b.size)*0.6+x/(a.size+b.size-x)*0.4;if(sc>bs){bs=sc;best=dc.id;}}}
   return bs>=0.6?{id:best,how:'guess'}:null;
@@ -4193,19 +4469,27 @@ function posImport(month){
   inp.click();
 }
 function posBuild(){
-  const c=_pos.cols,rows=_pos.rows;const agg={};
-  for(let i=c.hi+1;i<rows.length;i++){const r=rows[i];const nm=String(r[c.name]??'').trim();if(!nm||c.name<0||c.qty<0||/^(grand\s*total|sub\s*total|total|合计|总计|小计|总数)$/i.test(nm))continue;
-    const q=posNum(r[c.qty]);if(!q)continue;const k=posNorm(nm);if(!k)continue;
-    if(!agg[k])agg[k]={name:nm,qty:0,amt:0};agg[k].qty+=q;if(c.amt>=0)agg[k].amt+=posNum(r[c.amt]);}
+  /* 新 POS「ITEM DETAILS SALES REPORT」的特点（业主 2026-12-01 的 11 月报表）：① 菜名前面有 [A001] 这种编号；② 外带单会另列一行「<T.A> [A001]…」，要和堂食那行合并；
+     ③ 同一道菜可能在两个分类里各列一次（数量金额完全一样，如 [A057]），只算一次；④ 每个分类下面有没有菜名的小计行、最后有「TOTAL QTY」行，要跳过。 */
+  const c=_pos.cols,rows=_pos.rows;const agg={},seen={};let dups=0;
+  const junk=/^(grand\s*total|sub\s*total|total\b|合计|总计|小计|总数|end of report|date range)/i;
+  for(let i=c.hi+1;i<rows.length;i++){const r=rows[i];if(c.name<0||c.qty<0)break;let nm=String(r[c.name]??'').trim();if(!nm||junk.test(nm))continue;
+    const ta=/^<\s*t\.?\s*a\.?\s*>/i.test(nm);nm=nm.replace(/^<\s*t\.?\s*a\.?\s*>\s*/i,'').trim();
+    const q=posNum(r[c.qty]);if(!q)continue;const amt=c.amt>=0?posNum(r[c.amt]):0;
+    const cm=nm.match(/\[([A-Za-z0-9.]+)\]/);const k=cm?'c:'+cm[1].toLowerCase():posNorm(nm);if(!k||k==='c:')continue;
+    if(cm){const sk0=(ta?'t:':'')+k,sk=seen[sk0];if(sk&&sk.q===q&&Math.abs(sk.a-amt)<0.005){dups++;continue;}seen[sk0]={q,a:amt};}
+    if(!agg[k])agg[k]={name:nm,qty:0,amt:0};agg[k].qty+=q;agg[k].amt+=amt;}
+  _pos.dups=dups;
   const prev=Object.fromEntries((_pos.lines||[]).map(l=>[posNorm(l.name),l]));
   _pos.lines=Object.values(agg).map(l=>{const old=prev[posNorm(l.name)];const m=old?{id:old.dishId,how:old.how}:posMatchDish(l.name);
-    return {...l,dishId:m?m.id:0,how:m?m.how:'',on:old?old.on:!!m};}).sort((a,b)=>b.qty-a.qty);
+    return {...l,dishId:m?m.id:0,how:m?m.how:'',on:old?old.on:(!!m&&(m.how==='exact'||m.how==='alias'))};   /* 只有「完全一样」和「以前记住的」自动勾；猜的、只对上编号的要人确认 */
+}).sort((a,b)=>b.qty-a.qty);
 }
 function posReview(){
   const zh=LANG==="zh",v=_pos,dishes=d().dishCosts||[],cols=v.rows[v.cols.hi]||[];
   const colOpts=sel=>`<option value="-1">${zh?'— 没有 —':'— none —'}</option>`+cols.map((h,i)=>`<option value="${i}" ${i===sel?'selected':''}>${oEsc(String(h).trim()||('列'+(i+1)))}</option>`).join('');
   const opts=sel=>`<option value="0">${zh?'— 不导入 —':'— skip —'}</option>`+dishes.map(dc=>`<option value="${dc.id}" ${dc.id===sel?'selected':''}>${oEsc((dc.code?dc.code+' ':'')+(dc.cn||dc.en))}</option>`).join('');
-  const rows=v.lines.map((l,i)=>`<div class="odc ${l.on?'':'inv-off'}" id="pr-${i}"><div class="odc-h"><label class="inv-ck"><input type="checkbox" ${l.on?'checked':''} onchange="posSet(${i},'on',this.checked)"><span class="odc-n">${oEsc(l.name)}${l.how==='guess'?` <span class="pill p-a">${zh?'猜的，请核对':'guess'}</span>`:''}</span></label><b>${num(l.qty)}</b></div>
+  const rows=v.lines.map((l,i)=>`<div class="odc ${l.on?'':'inv-off'}" id="pr-${i}"><div class="odc-h"><label class="inv-ck"><input type="checkbox" ${l.on?'checked':''} onchange="posSet(${i},'on',this.checked)"><span class="odc-n">${oEsc(l.name)}${l.how==='guess'?` <span class="pill p-a">${zh?'猜的，请核对':'guess'}</span>`:''}${l.how==='code'?` <span class="pill p-a">${zh?'只对上编号，请核对':'code only'}</span>`:''}</span></label><b>${num(l.qty)}</b></div>
     <div class="fr" style="margin:8px 0 0;"><select onchange="posSet(${i},'dishId',+this.value)">${opts(l.dishId)}</select></div></div>`).join('')||`<div class="empty">${zh?'没读到菜品行，请检查上面的栏位选择':'No rows'}</div>`;
   const existing=monthSales(v.month).length;
   openForm(`<h3>${zh?'导入 POS 销售':'Import POS sales'} · ${monthLabel2(v.month)} <span class="x" onclick="closeM()">×</span></h3>
@@ -4216,7 +4500,7 @@ function posReview(){
     <div class="odl" style="max-height:40vh;">${rows}</div>
     <div class="odtot" style="position:static;margin-bottom:4px;"><span>${zh?'将导入':'Import'} <b id="pos-n">0</b> ${zh?'道菜':'dishes'} · <b id="pos-q">0</b> ${zh?'份':'pcs'}</span><span id="pos-amt" class="mini" style="color:#ddd;"></span></div>
     ${existing?`<div class="seg" style="margin:8px 0;"><button class="${v.mode==='replace'?'active':''}" onclick="_pos.mode='replace';posReview()">${zh?'覆盖本月已有的':'Replace'} (${existing})</button><button class="${v.mode==='add'?'active':''}" onclick="_pos.mode='add';posReview()">${zh?'加到已有的上面':'Add'}</button></div>`:''}
-    <button class="btn block brand" style="margin-top:6px;" onclick="posApply()">${zh?'写入本月销量':'Save'}</button>`);
+    <button class="btn block brand" style="margin-top:6px;" onclick="posApply()">${zh?'写入本月销量':'Save'}</button>`);mResizable('pos');
   posTotals();
 }
 function posCol(k,i){_pos.cols[k]=i;posBuild();posReview();}
@@ -4224,7 +4508,7 @@ function posSet(i,f,val){const l=_pos.lines[i];l[f]=val;if(f==='dishId'){l.on=!!
   const row=document.getElementById('pr-'+i);if(row){row.classList.toggle('inv-off',!l.on);const ck=row.querySelector('input[type=checkbox]');if(ck)ck.checked=l.on;}posTotals();}
 function posTotals(){const on=_pos.lines.filter(l=>l.on&&l.dishId);const n=document.getElementById('pos-n'),q=document.getElementById('pos-q'),a=document.getElementById('pos-amt');
   if(n)n.textContent=on.length;if(q)q.textContent=num(on.reduce((s,l)=>s+l.qty,0));
-  if(a&&_pos.cols.amt>=0){const f=on.reduce((s,l)=>s+l.amt,0);const dishes=d().dishCosts||[];const e=on.reduce((s,l)=>{const dc=dishes.find(x=>x.id===l.dishId);return s+(dc?(+dc.price||0)*l.qty:0);},0);a.textContent=(LANG==="zh"?'报表金额 ':'File ')+money(f)+(e?' · ERP '+money(e):'');}}
+  if(a&&_pos.cols.amt>=0){const f=on.reduce((s,l)=>s+l.amt,0);const dishes=d().dishCosts||[];const e=on.reduce((s,l)=>{const dc=dishes.find(x=>x.id===l.dishId);return s+(dc?(+dc.price||0)*l.qty/1.06:0);},0);a.textContent=(LANG==="zh"?'报表金额 ':'File ')+money(f)+(e?(LANG==="zh"?' · 系统算出（不含 SST）':' · ERP ')+money(e):'');}}
 async function posApply(){
   const zh=LANG==="zh",v=_pos;const on=v.lines.filter(l=>l.on&&l.dishId);
   if(!on.length)return alert(zh?'没有可导入的菜品（要勾选并选好菜品）':'Nothing to import');
@@ -4246,7 +4530,251 @@ async function applyPOSSalesMonthly(month,arr){
 }
 if(typeof window!=='undefined')window.applyPOSSalesMonthly=applyPOSSalesMonthly;
 
-let bomSort='cp',bomFilter='all';
+/* ============ 导入月末盘点（Excel，mk187）============
+   业主每月底用 Excel 记「每样货剩多少」（蔬菜/海鲜肉类/中央厨房/干货饮料/包装清洁，每家供应商一个小表，表头 No/ITEM/Uom/Unit Price/Qty/Total）。
+   这里读这种 Excel → 每个有数量的品项对上系统品项 → 核对 → 写成「月末盘点」记录（和手填一样：qty + 单价，金额＝qty×单价）。
+   只写月末盘点记录，不动库存数量，不碰进货。对不上的行要人自己选，勾了没选品项的会拦住。 */
+let _mei=null;
+const MEI_OPEX=/gas|煤气|dishwash|bleach|handwash|floor cleaner|table cleaner|detergent|themarl|thermal|收据卷纸|洗碗|漂白|洗手|抹地|抹桌|洗衣/i;
+function meiNum(v){if(v==null||v==='')return null;const n=typeof v==='number'?v:parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isNaN(n)?null:n;}
+// 把品名拆成「词」：英文单词 + 中文连续段；顺序不同也能对上（Excel 是 英文\n中文，系统里有的是 中文 英文）
+function meiTokens(t){const s=String(t||'').toLowerCase();return [...new Set([...(s.match(/[a-z0-9]+/g)||[]),...(s.match(/[一-鿿]+/g)||[])])].sort();}
+function meiKey(t){return meiTokens(t).join('|');}
+function meiCJK(t){return (String(t||'').match(/[一-鿿]{2,}/g)||[]);}
+/* 解析：rows＝一张表的二维数组。找每个 ITEM 表头，往下读到 Total/下一个表头/连续 3 行空；只留数量>0 的行。纯函数，可单独测试。 */
+function meiParseRows(rows,sheet){
+  const out=[];const isHdr=v=>typeof v==='string'&&v.trim().toUpperCase()==='ITEM';
+  for(let r=0;r<rows.length;r++){const row=rows[r]||[];
+    for(let c=0;c<row.length;c++){if(!isHdr(row[c]))continue;
+      let hint='';for(let rr=r-1;rr>=Math.max(0,r-3)&&!hint;rr--){const v=(rows[rr]||[])[c-1];if(typeof v==='string'&&v.trim()&&!/^(no\.?|item|total)/i.test(v.trim()))hint=v.trim();}
+      const items=[];let empty=0;
+      for(let rr=r+1;rr<rows.length;rr++){const R=rows[rr]||[];const q0=R[c+3];
+        if(typeof q0==='string'&&q0.trim().toLowerCase()==='total')break;
+        if(isHdr(R[c]))break;
+        const nm=R[c];
+        if(typeof nm==='string'&&nm.trim()){empty=0;if(/^total/i.test(nm.trim()))continue;
+          items.push({name:nm.replace(/\s*\n\s*/g,' ').trim(),uom:String(R[c+1]==null?'':R[c+1]).replace(/\s*\n\s*/g,' ').trim(),price:meiNum(R[c+2]),qty:meiNum(R[c+3]),total:meiNum(R[c+4]),row:rr+1});}
+        else{empty++;if(empty>=3)break;}}
+      if(!items.length)continue;
+      const opex=items.every(i=>MEI_OPEX.test(i.name));
+      const lines=items.filter(i=>i.qty>0).map(i=>{const calc=+((i.price||0)*i.qty).toFixed(2);
+        const chk=(i.price!=null&&i.total!=null&&Math.abs(calc-i.total)>0.05);return Object.assign({},i,{calc,chk,noPrice:!(i.price>0)});});
+      const zeros=items.filter(i=>!(i.qty>0)).map(i=>({name:i.name,uom:i.uom,price:i.price}));   // 库存是 0 的品项：不导入盘点，但可以用来统一品项清单
+      if(lines.length||zeros.length)out.push({sheet,hint,row:r+1,opex,lines,zeros});}}
+  return out;
+}
+async function meiReadFile(file){
+  if(!window.XLSX)await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellStyles:true});const blocks=[];   /* cellStyles:true 才会读到隐藏的行/列 */
+  wb.SheetNames.forEach((nm,i)=>{const meta=(wb.Workbook&&wb.Workbook.Sheets&&wb.Workbook.Sheets[i])||{};if(meta.Hidden)return;   // 隐藏的工作表不读
+    const ws=wb.Sheets[nm];if(!ws||!ws['!ref'])return;const rg=XLSX.utils.decode_range(ws['!ref']);
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true,blankrows:true});
+    const hr=ws['!rows']||[],hc=ws['!cols']||[];
+    rows.forEach((row,r)=>{if(hr[r+rg.s.r]&&hr[r+rg.s.r].hidden){rows[r]=[];return;}   // 隐藏的行、列不读（旧数据常藏在里面）
+      for(let c=0;c<row.length;c++){if(hc[c+rg.s.c]&&hc[c+rg.s.c].hidden)row[c]=null;}});
+    meiParseRows(rows,nm).forEach(b=>blocks.push(b));});
+  return blocks;
+}
+function meiPool(){const pool=[];supplierList().forEach(v=>{ensureGridCat(v.name).forEach(c=>pool.push({sup:v.name,cid:c.cid,name:c.name,key:meiKey(c.name),cjk:meiCJK(c.name),lat:meiTokens(c.name).filter(t=>/^[a-z0-9]+$/.test(t)),uom:c.uom||''}));});return pool;}
+function meiBigram(a,b){const A=invBigrams(a),B=invBigrams(b);if(!A.size||!B.size)return 0;let x=0;A.forEach(g=>{if(B.has(g))x++;});return x/Math.min(A.size,B.size)*0.6+x/(A.size+B.size-x)*0.4;}
+/* 对品项：记住的对照 > 品名词完全一样 > 中文名一样且只有一个 >（猜）。只有前三种才自动勾。 */
+const MEI_SYN={'coke':'Coca Cola'};   // Excel 里的简称 → 系统里的品名（业主确认：Coke＝Coca Cola）
+function meiMatch(name,pool){
+  const syn=MEI_SYN[meiKey(name)];if(syn){const k=meiKey(syn),h=pool.filter(p=>p.key===k);if(h.length===1)return {p:h[0],how:'exact',on:true};}
+  const al=(d().meiAlias||{})[meiKey(name)];
+  if(al){const p=pool.find(x=>x.sup===al.sup&&x.name===al.name);if(p)return {p,how:'alias',on:true};}
+  const k=meiKey(name);const ex=pool.filter(p=>p.key===k);
+  if(ex.length===1)return {p:ex[0],how:'exact',on:true};
+  if(ex.length>1)return {p:ex[0],how:'multi',on:false};
+  // 中文段和英文词「全都」出现在系统品名里才算有把握（只共用一部分，例如「黄盖/青盖 普通酱油」，不算）
+  const cj=meiCJK(name),lat=meiTokens(name).filter(t=>/^[a-z0-9]+$/.test(t));
+  if(cj.length){const sure=pool.filter(p=>cj.every(x=>p.cjk.includes(x))&&lat.every(t=>p.lat.includes(t)));
+    if(sure.length===1)return {p:sure[0],how:'cn',on:true};
+    const hit=sure.length?sure:pool.filter(p=>p.cjk.some(x=>cj.includes(x)));
+    if(hit.length){hit.sort((a,b)=>meiBigram(name,b.name)-meiBigram(name,a.name));return {p:hit[0],how:'multi',on:false};}}
+  let best=null,bs=0;pool.forEach(p=>{const s=meiBigram(name,p.name);if(s>bs){bs=s;best=p;}});
+  if(best&&bs>=0.5)return {p:best,how:'guess',on:false};
+  return null;
+}
+function meiBuild(){
+  const v=_mei,pool=meiPool();v.pool=pool;v.lines=[];
+  /* Excel 里库存是 0、系统里完全没有的品项（开销块不算）：统一品项清单时可以一起新增 */
+  v.zeroNew=[];const seenZ=new Set();v.blocks.forEach((b,bi)=>{if(b.opex)return;(b.zeros||[]).forEach(z=>{const k=meiKey(z.name);if(seenZ.has(k))return;seenZ.add(k);
+    if(!meiMatch(z.name,pool))v.zeroNew.push({name:z.name,uom:z.uom,price:z.price,bi});});});
+  if(v.addZero==null)v.addZero=true;
+  v.blocks.forEach((b,bi)=>b.lines.forEach((l,li)=>{const m=meiMatch(l.name,pool);
+    v.lines.push(Object.assign({},l,{bi,sup:m?m.p.sup:'',cid:m?m.p.cid:'',sname:m?m.p.name:'',how:m?m.how:'',on:!!(m&&m.on)&&!b.opex,edit:false}));}));
+}
+async function meiImport(){
+  const zh=LANG==="zh";
+  if(isAgg())return alert(zh?'请先在右上角选好是哪一间分店（不能在「全部分店」里导入）':'Pick an outlet first');
+  if(!subCanW('monthend'))return alert(zh?'这个岗位不能改月末盘点':'Not allowed');
+  const inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,.xls,.xlsm';
+  inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;
+    let blocks;try{blocks=await meiReadFile(f);}catch(e){return alert(zh?'读不了这个文件。读取 Excel 需要联网；请确认是 .xlsx 文件。':'Cannot read file');}
+    if(!blocks.length)return alert(zh?'没有读到盘点表（要有「ITEM / Uom / Unit Price / Qty」表头，并且数量大于 0 的品项）':'No count tables found');
+    _mei={file:f.name,blocks,month:prevMonthOf(TODAY.slice(0,7)),pmode:'sys',lines:[]};meiBuild();meiReview();};
+  inp.click();
+}
+function meiOpts(sel){const zh=LANG==="zh";let h=`<option value="">${zh?'没认出，请先选品项':'Not matched — pick an item'}</option>`;
+  const by={};_mei.pool.forEach(p=>{(by[p.sup]=by[p.sup]||[]).push(p);});
+  Object.keys(by).forEach(s=>{h+=`<optgroup label="${oEsc(s)}">`+by[s].map(p=>`<option value="${oEsc(p.sup)}\u0001${oEsc(p.cid)}" ${(p.sup===sel.sup&&p.cid===sel.cid)?'selected':''}>${oEsc(p.name)}</option>`).join('')+`</optgroup>`;});return h;}
+function meiBadge(l){const zh=LANG==="zh";
+  if(l.how==='guess')return `<span class="pill p-a">${zh?'猜的，请核对':'guess'}</span>`;if(l.how==='multi')return `<span class="pill p-a">${zh?'有几个像的，请选':'several'}</span>`;
+  if(!l.cid)return `<span class="pill p-r">${zh?'没认出':'no match'}</span>`;return '';}
+function meiRowHTML(i){const zh=LANG==="zh",l=_mei.lines[i],b=_mei.blocks[l.bi];
+  const shown=(l.edit||!l.cid||l.how==='guess'||l.how==='multi');
+  const sel=shown?`<select style="${(l.on&&!l.cid)||!l.cid?'border-color:#b42318;':''}" onchange="meiPick(${i},this.value)">${meiOpts(l)}</select>`:`<div class="mini">→ ${oEsc(l.sup)} · <b>${oEsc(l.sname)}</b> <a href="javascript:void(0)" onclick="meiSet(${i},'edit',true)">${zh?'改':'edit'}</a></div>`;
+  const diff=l.chk?` <span class="pill p-r">${zh?`文件写 ${money(l.total)}，数量×单价＝${money(l.calc)}`:`file ${money(l.total)} ≠ ${money(l.calc)}`}</span>`:'';
+  const np=l.noPrice?` <span class="pill p-a">${zh?'Excel 没单价':'no price'}</span>`:'';
+  const addUI=(!l.cid||l.how==='guess'||l.how==='multi')?`<div class="fr" style="margin:6px 0 0;display:flex;gap:6px;"><select id="meiNs-${i}" style="flex:1;min-width:0;">${supplierList().map(v=>`<option value="${oEsc(v.name)}" ${v.name===meiDefSup(l.name,_mei.blocks[l.bi].sheet)?'selected':''}>${oEsc(v.name)}</option>`).join('')}</select><button class="btn ghost sm" onclick="meiAddItem(${i})">${zh?'＋新增为品项':'+ Add item'}</button></div>`:'';
+  return `<div class="odc ${l.on?'':'inv-off'}" id="mei-${i}"><div class="odc-h"><label class="inv-ck"><input type="checkbox" ${l.on?'checked':''} onchange="meiSet(${i},'on',this.checked)"><span class="odc-n">${oEsc(l.name)} ${meiBadge(l)}</span></label>
+    <div class="mini" style="margin-left:auto;">${+(+l.qty).toFixed(3)} ${oEsc(l.uom)} × ${l.price==null?'—':money(l.price)} = <b>${money(l.calc)}</b></div></div>${diff}${np}<div class="fr" style="margin:6px 0 0;">${sel}</div>${addUI}</div>`;}
+function meiReview(){
+  const zh=LANG==="zh",v=_mei;const on=ym=>ym;
+  const groups=v.blocks.map((b,bi)=>{const ls=v.lines.map((l,i)=>[l,i]).filter(([l])=>l.bi===bi);const sub=ls.reduce((s,[l])=>s+l.calc,0);if(!ls.length)return '';
+    return `<div style="grid-column:1/-1;margin:10px 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b>${oEsc(b.sheet)}${b.hint?' · '+oEsc(b.hint):''}</b><span class="mini">${money(sub)}</span>
+      <label class="mini" style="margin-left:auto;display:flex;gap:4px;align-items:center;"><input type="checkbox" ${b.opex?'':'checked'} onchange="meiBlock(${bi},this.checked)">${zh?'计入库存':'count as stock'}</label>${b.opex?`<span class="pill p-a">${zh?'像开销（煤气/洗洁精/卷纸），默认不导入':'looks like OpEx'}</span>`:''}</div>`+ls.map(([l,i])=>meiRowHTML(i)).join('');}).join('');
+  const bar=`<option value="sys" ${v.pmode==='sys'?'selected':''}>${zh?'用系统规则（当月进货单价的中位数；没有进货价才用 Excel 的价）':'System rule (median purchase price)'}</option><option value="file" ${v.pmode==='file'?'selected':''}>${zh?'全部用 Excel 里的单价（以后改数量会按系统规则重算）':'Use Excel unit price'}</option>`;
+  openForm(`<h3>${zh?'导入月末盘点':'Import month-end count'} <span class="x" onclick="closeM()">×</span></h3>
+    <div class="hint">${oEsc(v.file)} · ${zh?`写进「${oEsc(outletObj().name)}」的月末盘点。只写盘点记录，不会改库存数量，也不会动进货。`:''}</div>
+    <div class="fg3"><div class="fr"><label>${zh?'盘点月份':'Month'}</label><input type="month" value="${v.month}" onchange="_mei.month=this.value;meiTotals()"></div>
+      <div class="fr" style="grid-column:span 2;"><label>${zh?'单价':'Price'}</label><select onchange="_mei.pmode=this.value;meiTotals()">${bar}</select></div></div>
+    ${(()=>{const s=meiOpexSums();return s.n?`<button class="btn ghost sm block" style="margin:8px 0 0;" onclick="meiOpexForm()">${v.opexPosted===v.month?(zh?'✓ 开销已记进运营开销（再按一次可以修改）':'Posted'):(zh?`＋记进「运营开销」（月底剩 ${money(s.total)}，要填本月买了多少）`:'Post to OpEx')}</button>`:'';})()}
+    ${(()=>{const n=v.lines.filter(l=>!l.cid&&!v.blocks[l.bi].opex).length,z=v.zeroNew.length;
+      return (n||z)?`<button class="btn ghost sm block" style="margin:8px 0 0;" onclick="meiAddAll()">${zh?`＋一次新增全部没认出的（${n+(v.addZero?z:0)} 项）`:`+ Add all unmatched`}</button>${z?`<label class="mini" style="display:flex;gap:6px;align-items:center;margin:6px 0 0;"><input type="checkbox" ${v.addZero?'checked':''} onchange="_mei.addZero=this.checked;meiReview()">${zh?`同时新增 Excel 里库存是 0、系统里没有的品项（${z} 项），统一品项清单`:`also add zero-stock items (${z})`}</label>`:''}`:'';})()}
+    <div class="odtot" style="position:static;margin:8px 0 4px;"><span>${zh?'将导入':'Import'} <b id="mei-n">0</b> ${zh?'项':'items'}</span><span id="mei-amt" class="mini" style="color:#ddd;"></span></div>
+    <div class="mini" id="mei-note" style="margin:4px 0 8px;"></div>
+    <div class="odl" style="max-height:42vh;">${groups}</div>
+    <button class="btn block brand" style="margin-top:6px;" onclick="meiApply()">${zh?'确认写入月末盘点':'Save'}</button>`);mResizable('mei');
+  meiTotals();
+}
+function meiDefSup(name,sheet){const s=supplierList().map(v=>v.name);const f=re=>s.find(x=>re.test(x));
+  if(/中央|center/i.test(sheet||'')&&f(/中央|TCY/i))return f(/中央|TCY/i);   // Excel 的「中央」那张表里的品项 → 中央厨房供应商
+  if(/tissue|roll|paper|纸|gas|煤气|dishwash|bleach|handwash|cleaner/i.test(name))return f(/洗洁精|Detergent|Tissue/i)||s[0];
+  if(/干货|dry/i.test(sheet||'')&&/vineg|醋|soy|sauce|酱油|蚝油/i.test(name)&&f(/酱油|LAI/i))return f(/酱油|LAI/i);   // 干货表里的醋/酱油类 → 酱油供应商
+  if(/包装|packag/i.test(sheet||'')&&f(/包装|Packag/i))return f(/包装|Packag/i);   // 包装清洁那张表里的其余品项 → 包装
+  if(/蔬菜|vege/i.test(sheet||'')&&f(/\(菜\)|SUNNY/i))return f(/\(菜\)|SUNNY/i);
+  if(/bag|container|box|straw|chopstick|spoon|cloth|string|盒|袋|筷|吸管|绳/i.test(name))return f(/包装|Packag/i)||s[0];return s[0];}
+function meiBuild2(){const v=_mei;v.lines.forEach(l=>{});const keep=v.addZero;const old=v.lines;meiBuild();v.addZero=keep;   // 加完品项后重新对一遍，已选的行保持原样
+  v.lines.forEach((l,i)=>{const o=old[i];if(o){Object.assign(l,{sup:o.sup,cid:o.cid,sname:o.sname,how:o.how,on:o.on,edit:o.edit});}});}
+/* 开销块（煤气/洗碗水等，不计入库存）→ 记进「运营开销」当月：煤气→gas，收据/复印卷纸→paper，其余清洁用品→dish；金额＝数量×单价；该月原来的数会被这次的盖掉（确认窗会写） */
+function meiOpexSums(){const s={gas:0,dish:0,paper:0,n:0};_mei.lines.forEach(l=>{if(!_mei.blocks[l.bi].opex)return;const k=/gas|煤气/i.test(l.name)?'gas':/themarl|thermal|printer roll|收据卷纸|复印|卷纸/i.test(l.name)?'paper':'dish';s[k]+=l.calc;s.n++;});
+  s.gas=+s.gas.toFixed(2);s.dish=+s.dish.toFixed(2);s.paper=+s.paper.toFixed(2);s.total=+(s.gas+s.dish+s.paper).toFixed(2);return s;}
+/* 开销品（煤气/洗碗水/卷纸）是「买来慢慢用」的：当月开销＝月初剩 + 本月买 − 月底剩。Excel 里的数是「月底剩」；月初剩和本月买要业主自己填（月初剩默认取上个月记下的月底剩）。
+   记下来的东西存 costConfig.opexLeft[月份]={left:{gas,dish,paper},open:{…},buy:{…}}（costConfig 本来就在财务拆包里） */
+const OPEXC_ROWS=[['gas','煤气'],['dish','洗碗水·清洁用品'],['paper','复印卷纸']];
+function meiOpexForm(){
+  const zh=LANG==="zh",v=_mei,m=v.month,s=meiOpexSums();
+  if(!/^\d{4}-\d{2}$/.test(m||''))return alert(zh?'请先选盘点月份':'Pick a month');
+  const L=((d().costConfig||{}).opexLeft||{});const prev=(L[prevMonthOf(m)]||{}).left||{};const cur=L[m]||{};
+  const val=(o,k)=>o&&o[k]!=null?o[k]:'';
+  if(v.opexTotal==null)v.opexTotal=!(cur&&cur.mode==='cats');
+  const prevAll=prev.all!=null?prev.all:(['gas','dish','paper'].some(k=>prev[k]!=null)?+(['gas','dish','paper'].reduce((q,k)=>q+(+prev[k]||0),0)).toFixed(2):'');
+  const totBlock=`<div id="oc_totbox" class="card" style="padding:12px;margin:8px 0;${v.opexTotal?'':'display:none;'}"><b>${zh?'耗材合计':'Total'}</b> <span class="mini">${zh?'月底剩（Excel 三项合计）':'closing'} ${money(s.total)}</span>
+    <div class="fg3" style="margin-top:6px;"><div class="fr"><label>${zh?'月初剩 RM':'Opening RM'}</label><input id="oc_o_all" type="number" inputmode="decimal" step="0.01" value="${(cur.open&&cur.open.all!=null)?cur.open.all:prevAll}" oninput="meiOpexCalc()"></div>
+      <div class="fr"><label>${zh?'本月买 RM':'Bought RM'}</label><input id="oc_b_all" type="number" inputmode="decimal" step="0.01" value="${(cur.buy&&cur.buy.all!=null)?cur.buy.all:''}" oninput="meiOpexCalc()"></div>
+      <div class="fr"><label>${zh?'本月花费 RM':'Spent RM'}</label><b id="oc_x_all" style="display:block;padding:10px 0;">—</b></div></div></div>`;
+  const row=([k,n])=>`<div class="card oc_cat" style="padding:12px;margin:8px 0;${v.opexTotal?'display:none;':''}"><b>${n}</b> <span class="mini">${zh?'月底剩（Excel）':'closing'} ${money(s[k])}</span>
+    <div class="fg3" style="margin-top:6px;"><div class="fr"><label>${zh?'月初剩 RM':'Opening RM'}</label><input id="oc_o_${k}" type="number" inputmode="decimal" step="0.01" value="${val(cur.open,k)!==''?val(cur.open,k):(prev[k]!=null?prev[k]:'')}" oninput="meiOpexCalc()"></div>
+      <div class="fr"><label>${zh?'本月买 RM':'Bought RM'}</label><input id="oc_b_${k}" type="number" inputmode="decimal" step="0.01" value="${val(cur.buy,k)}" oninput="meiOpexCalc()"></div>
+      <div class="fr"><label>${zh?'本月花费 RM':'Spent RM'}</label><b id="oc_x_${k}" style="display:block;padding:10px 0;">—</b></div></div></div>`;
+  openForm(`<h3>${zh?'记进运营开销':'Post to OpEx'} · ${monthLabel2(m)} <span class="x" onclick="closeM();meiReview()">×</span></h3>
+    <div class="hint">${zh?'开销品是买来慢慢用的。<b>本月花费＝月初剩＋本月买－月底剩</b>。月底剩已经从 Excel 带来了，请填月初剩（上月没记过就自己填）和本月买了多少。':''}</div>
+    <label class="mini" style="display:flex;gap:6px;align-items:center;margin:6px 0;"><input type="checkbox" ${v.opexTotal?'checked':''} onchange="_mei.opexTotal=this.checked;document.getElementById('oc_totbox').style.display=this.checked?'':'none';document.querySelectorAll('.oc_cat').forEach(e=>e.style.display=this.checked?'none':'');meiOpexCalc()">${zh?'不分项，只填合计（月初剩合计、本月买合计）':'Total only'}</label>
+    ${totBlock}${OPEXC_ROWS.map(row).join('')}
+    <div class="odtot" style="position:static;margin:8px 0;"><span>${zh?'三项合计：月初剩':'Totals: opening'} <b id="oc_to">0</b> · ${zh?'本月买':'bought'} <b id="oc_tb">0</b> · ${zh?'月底剩':'closing'} <b>${money(s.total)}</b></span><span>${zh?'花费':'Spent'} <b id="oc_tx">0</b></span></div>
+    <div class="mini" id="oc_warn" style="color:#b42318;"></div>
+    <button class="btn block brand" style="margin-top:8px;" onclick="meiPostOpex()">${zh?'确认记进运营开销':'Save'}</button>`);
+  meiOpexCalc();
+}
+function meiOpexVals(){const s=meiOpexSums(),r={open:{},buy:{},left:{},spent:{}};let neg=[];
+  if(_mei.opexTotal){const g=id=>+((document.getElementById(id)||{}).value)||0;const o=g('oc_o_all'),b=g('oc_b_all');
+    r.total=true;r.open={all:o};r.buy={all:b};r.left={all:s.total};r.spent={all:+(o+b-s.total).toFixed(2),gas:0,dish:0,paper:0};if(r.spent.all<0)neg.push('耗材合计');
+    r.neg=neg;r.to=o;r.tb=b;r.tx=r.spent.all;r.leftSum=s.total;return r;}
+  OPEXC_ROWS.forEach(([k,n])=>{const o=+(document.getElementById('oc_o_'+k)||{}).value||0,b=+(document.getElementById('oc_b_'+k)||{}).value||0;r.open[k]=o;r.buy[k]=b;r.left[k]=s[k];r.spent[k]=+(o+b-s[k]).toFixed(2);if(r.spent[k]<0)neg.push(n);});
+  r.leftSum=s.total;r.neg=neg;r.to=OPEXC_ROWS.reduce((q,[k])=>q+r.open[k],0);r.tb=OPEXC_ROWS.reduce((q,[k])=>q+r.buy[k],0);r.tx=+OPEXC_ROWS.reduce((q,[k])=>q+r.spent[k],0).toFixed(2);return r;}
+function meiOpexCalc(){const r=meiOpexVals();if(r.total){const e=document.getElementById('oc_x_all');if(e)e.textContent=money(r.spent.all);}else OPEXC_ROWS.forEach(([k])=>{const e=document.getElementById('oc_x_'+k);if(e)e.textContent=money(r.spent[k]);});
+  const g=id=>document.getElementById(id);if(g('oc_to'))g('oc_to').textContent=money(r.to);if(g('oc_tb'))g('oc_tb').textContent=money(r.tb);if(g('oc_tx'))g('oc_tx').textContent=money(r.tx);
+  if(g('oc_warn'))g('oc_warn').textContent=r.neg.length?((LANG==="zh"?'这几项算出来是负数（月初剩＋本月买 比 月底剩 还少），请检查：':'Negative: ')+r.neg.join('、')):'';}
+async function meiPostOpex(){
+  const zh=LANG==="zh",v=_mei,m=v.month,r=meiOpexVals();
+  if(isAgg()||!canW('opex')||!finWriter(curOutlet))return alert(zh?'这个岗位/视图不能改运营开销':'Not allowed');
+  if(monthLocked(m))return alert(zh?monthLabel2(m)+' 已月末锁定，不能改运营开销（先到「月度核算」解锁）':'Locked');
+  if(r.neg.length)return alert(zh?'有项目算出来是负数，请先检查月初剩/本月买：'+r.neg.join('、'):'Negative');
+  const o0=curOpex(m)||{};const old={gas:+o0.gas||0,dish:+o0.dish||0,paper:+o0.paper||0,cons:+o0.cons||0};
+  if(r.total){
+    if(!confirm(zh?`记进 ${outletObj().name} ${monthLabel2(m)} 的「运营开销」：\n• 耗材合计 ${money(r.spent.all)}（月初剩 ${money(r.to)} ＋ 本月买 ${money(r.tb)} － 月底剩 ${money(r.leftSum)}）\n煤气/洗碗水/复印卷纸三格会清成 0（原来 ${money(old.gas+old.dish+old.paper)}），合计这一格原来 ${money(old.cons)} 也会被盖掉。继续？`:'Post?'))return;
+    const o=materializeOpex(m);o.cons=r.spent.all;o.gas=0;o.dish=0;o.paper=0;
+    const x=d().costConfig=d().costConfig||{};x.opexLeft=x.opexLeft||{};x.opexLeft[m]={mode:'total',left:Object.assign({all:r.leftSum},meiOpexSums()),open:r.open,buy:r.buy};
+    auditLog("导入开销（月末盘点 Excel）",`${outletObj().name} ${monthLabel2(m)} 耗材合计 花费${money(r.spent.all)}＝月初剩${money(r.to)}＋买${money(r.tb)}－月底剩${money(r.leftSum)}`,money(old.gas+old.dish+old.paper+old.cons),money(r.spent.all));
+    await save();v.opexPosted=m;closeM();meiReview();return alert(zh?`已记进 ${monthLabel2(m)} 的运营开销（耗材合计 ${money(r.spent.all)}）。`:'Done');}
+  if(!confirm(zh?`记进 ${outletObj().name} ${monthLabel2(m)} 的「运营开销」：\n• 煤气 ${money(r.spent.gas)}（原来 ${money(old.gas)}）\n• 洗碗水·清洁用品 ${money(r.spent.dish)}（原来 ${money(old.dish)}）\n• 复印卷纸 ${money(r.spent.paper)}（原来 ${money(old.paper)}）\n合计 ${money(r.tx)}（月初剩 ${money(r.to)} ＋ 本月买 ${money(r.tb)} － 月底剩 ${money(OPEXC_ROWS.reduce((q,[k])=>q+r.left[k],0))}）。\n这三项原来的数字会被盖掉。继续？`:'Post?'))return;
+  const o=materializeOpex(m);o.gas=r.spent.gas;o.dish=r.spent.dish;o.paper=r.spent.paper;o.cons=0;
+  const x=d().costConfig=d().costConfig||{};x.opexLeft=x.opexLeft||{};x.opexLeft[m]={mode:'cats',left:r.left,open:r.open,buy:r.buy};   // 月底剩留着，下个月当「月初剩」
+  auditLog("导入开销（月末盘点 Excel）",`${outletObj().name} ${monthLabel2(m)} 花费${money(r.tx)}＝月初剩${money(r.to)}＋买${money(r.tb)}－月底剩${money(OPEXC_ROWS.reduce((q,[k])=>q+r.left[k],0))}`,money(old.gas+old.dish+old.paper),money(r.tx));
+  await save();v.opexPosted=m;closeM();meiReview();alert(zh?`已记进 ${monthLabel2(m)} 的运营开销（${money(r.tx)}）。`:'Done');}
+async function meiAddAll(){   // 把所有没认出的（开销块除外）一次新增到各自的默认供应商
+  const zh=LANG==="zh";const todo=_mei.lines.map((l,i)=>[l,i]).filter(([l])=>!l.cid&&!_mei.blocks[l.bi].opex);if(!todo.length&&!(_mei.addZero&&_mei.zeroNew.length))return;
+  const plan=todo.map(([l,i])=>({l,i,sup:meiDefSup(l.name,_mei.blocks[l.bi].sheet)}));
+  if(_mei.addZero)_mei.zeroNew.forEach(z=>plan.push({l:{name:z.name,uom:z.uom,price:z.price},zero:true,sup:meiDefSup(z.name,_mei.blocks[z.bi].sheet)}));
+  if(!confirm((zh?`一次新增 ${plan.length} 个品项：\n`:'Add items:\n')+plan.slice(0,14).map(x=>`• ${x.l.name}  →  ${x.sup}`).join('\n')+(plan.length>14?'\n…':'')+(zh?'\n\n名字、单位、单价都照 Excel。继续？':'')))return;
+  const sc=(document.querySelector('.odl')||{}).scrollTop||0;
+  plan.forEach(x=>{const cat=ensureGridCat(x.sup);let c0=cat.find(y=>meiKey(y.name)===meiKey(x.l.name));
+    if(!c0){c0={cid:gridCid(),name:x.l.name,code:'',uom:x.l.uom||'',spec:'',price:x.l.price>0?x.l.price:0};cat.push(c0);auditLog("新增品项（导入盘点）",x.sup+" · "+x.l.name,"","");}
+    if(!x.zero)Object.assign(x.l,{sup:x.sup,cid:c0.cid,sname:c0.name,how:'manual',on:true});});
+  _mei.pool=meiPool();meiBuild2();await save();meiReview();const o=document.querySelector('.odl');if(o)o.scrollTop=sc;}
+async function meiAddItem(i){   // 系统里没有这个品项：在选的供应商下面新增（名字用 Excel 里的名字，单位/单价照 Excel）
+  const zh=LANG==="zh",l=_mei.lines[i],sel=document.getElementById('meiNs-'+i);const sup=sel&&sel.value;if(!sup)return;
+  if(!confirm(zh?`在「${sup}」下面新增品项「${l.name}」？`:'Add item?'))return;
+  const cat=ensureGridCat(sup);let c0=cat.find(x=>meiKey(x.name)===meiKey(l.name));
+  if(!c0){c0={cid:gridCid(),name:l.name,code:'',uom:l.uom||'',spec:'',price:l.price>0?l.price:0};cat.push(c0);auditLog("新增品项（导入盘点）",sup+" · "+l.name,"","");}
+  const sc=(document.querySelector('.odl')||{}).scrollTop||0;
+  _mei.pool=meiPool();Object.assign(l,{sup,cid:c0.cid,sname:c0.name,how:'manual',on:true});
+  await save();meiReview();const o=document.querySelector('.odl');if(o)o.scrollTop=sc;}
+function meiRow(i){const row=document.getElementById('mei-'+i);if(row)row.outerHTML=meiRowHTML(i);}
+function meiSet(i,f,val){const l=_mei.lines[i];l[f]=val;if(f==='on'&&val&&!l.cid){l.on=false;meiRow(i);meiTotals();return alert(LANG==="zh"?'先选好系统里的品项，再勾选':'Pick an item first');}
+  meiRow(i);meiTotals();}
+function meiPick(i,val){const l=_mei.lines[i];if(!val){l.cid='';l.sup='';l.sname='';l.how='';l.on=false;}else{const [s,c]=val.split('\u0001');const p=_mei.pool.find(x=>x.sup===s&&x.cid===c);if(p){l.sup=p.sup;l.cid=p.cid;l.sname=p.name;l.how='manual';l.on=true;}}meiRow(i);meiTotals();}
+function meiBlock(bi,on){_mei.lines.forEach((l,i)=>{if(l.bi===bi){l.on=!!(on&&l.cid&&['exact','cn','alias','manual'].includes(l.how));}});   /* 猜的/几个像的不会被「计入库存」一键勾上 */ _mei.blocks[bi].opex=!on;meiReview();}
+function meiPrice(l){if(_mei.pmode==='sys'&&l.sup&&l.cid){const u=gridUnitPrice('monthend',l.sup,l.cid,_mei.month);if(u>0)return u;}return l.price>0?l.price:0;}
+function meiTotals(){const v=_mei;const on=v.lines.filter(l=>l.on&&l.cid);
+  const amt=on.reduce((s,l)=>s+l.qty*meiPrice(l),0);const fileAmt=on.reduce((s,l)=>s+(l.total!=null?l.total:l.calc),0);
+  const n=document.getElementById('mei-n'),a=document.getElementById('mei-amt'),t=document.getElementById('mei-note');
+  if(n)n.textContent=on.length;if(a)a.textContent=(LANG==="zh"?'盘点金额 ':'Value ')+money(amt);
+  if(t){const bad=on.filter(l=>l.chk).length,np=on.filter(l=>meiPrice(l)<=0).length;
+    const off=v.lines.filter(l=>!(l.on&&l.cid)),offAmt=off.reduce((s,l)=>s+l.calc,0),offOp=off.filter(l=>v.blocks[l.bi].opex).reduce((s,l)=>s+l.calc,0);
+    t.innerHTML=(off.length?`<b style="color:#b45309;">${LANG==="zh"?`还有 ${off.length} 行没勾（共 ${money(offAmt)}${offOp?`，其中开销 ${money(offOp)} 本来就不算库存`:''}）`:`${off.length} rows not selected`}</b><br>`:'')+(Math.abs(amt-fileAmt)>0.05?`${LANG==="zh"?'Excel 里这些格子的「Total」加起来是':'File totals add up to'} <b>${money(fileAmt)}</b>${LANG==="zh"?`，和上面按「数量×单价」算的不一样${bad?`（${bad} 行文件自己的合计写错了，红色标出）`:''}。系统用数量×单价。`:''}<br>`:'')+(np?`<span style="color:#b42318;">${np} ${LANG==="zh"?'项没有单价，金额会是 0':'without price'}</span>`:'');}}
+async function meiApply(){
+  const zh=LANG==="zh",v=_mei;
+  if(isAgg()||!subCanW('monthend'))return alert(zh?'这个岗位/视图不能写入':'Not allowed');
+  if(!/^\d{4}-\d{2}$/.test(v.month||''))return alert(zh?'请选盘点月份':'Pick a month');
+  const on=v.lines.filter(l=>l.on);
+  const noItem=on.filter(l=>!l.cid);if(noItem.length)return alert((zh?'这些行勾了但没选系统品项，请先选好（或取消勾选）：\n':'Pick items for:\n')+noItem.slice(0,12).map(l=>'• '+l.name).join('\n'));
+  if(!on.length)return alert(zh?'没有要导入的品项':'Nothing to import');
+  const seen={},dup=[];on.forEach(l=>{const k=l.sup+'\u0001'+l.cid;if(seen[k])dup.push(l.name+' ＋ '+seen[k].name+' → '+l.sname);else seen[k]=l;});
+  if(dup.length)return alert((zh?'下面这些行对到了同一个系统品项（会互相覆盖），请改其中一个：\n':'Same item twice:\n')+dup.slice(0,10).map(s=>'• '+s).join('\n'));
+  const noPrice=on.filter(l=>meiPrice(l)<=0);
+  const arr=d().monthEnd=d().monthEnd||[];let overwrite=0;
+  on.forEach(l=>{const date=gridDates('monthend',l.sup,v.month)[0];if(arr.some(r=>r.supplier===l.sup&&r.cid===l.cid&&r.date===date&&+r.qty>0))overwrite++;});
+  const total=on.reduce((s,l)=>s+l.qty*meiPrice(l),0);
+  const off=v.lines.filter(l=>!l.on),offAmt=off.reduce((s,l)=>s+l.calc,0),offOp=off.filter(l=>v.blocks[l.bi].opex).reduce((s,l)=>s+l.calc,0),offLeft=off.filter(l=>!v.blocks[l.bi].opex);
+  if(!confirm(zh?`写入 ${on.length} 项到 ${outletObj().name} ${monthLabel2(v.month)} 的月末盘点，合计 ${money(total)}。${overwrite?`\n其中 ${overwrite} 项原来已经有盘点数量，会被这次的数字盖掉（没在 Excel 里的品项不会动）。`:''}${noPrice.length?`\n${noPrice.length} 项没有单价，金额是 0。`:''}\n另有 ${off.length} 行没导入（共 ${money(offAmt)}${offOp?`，其中开销 ${money(offOp)} 不算库存`:''}）${offLeft.length?`——没导入的有 ${offLeft.length} 行不是开销，库存会比实际少，确定吗？`:'。'}\n继续？`:'Import?'))return;
+  d().meiAlias=d().meiAlias||{};
+  on.forEach(l=>{
+    const date=gridDates('monthend',l.sup,v.month)[0],cat=gridCatRow(l.sup,l.cid),unit=meiPrice(l);
+    let rec=arr.find(r=>r.supplier===l.sup&&r.cid===l.cid&&r.date===date);
+    if(!rec){rec={supplier:l.sup,date,cid:l.cid,item:cat?cat.name:l.sname,code:cat?cat.code:'',qty:0,weight:0,unitPrice:0,price:0,note:''};arr.push(rec);}
+    rec.cid=l.cid;rec.item=cat?cat.name:l.sname;rec.unitPrice=unit;rec.qty=l.qty;rec.price=+(l.qty*unit).toFixed(2);delete rec.cu;delete rec.cq;delete rec.cn;
+    if(cat){rec.code=cat.code;rec.uom=cat.uom||'';}rec.invoice=gridInv('monthend',l.sup,date);
+    d().meiAlias[meiKey(l.name)]={sup:l.sup,name:cat?cat.name:l.sname};});
+  auditLog("导入月末盘点",`${outletObj().name} ${monthLabel2(v.month)} ${on.length}项 合计${money(total)}（${v.file}）`,"","");
+  await save();closeM();
+  alert(zh?`已写入 ${on.length} 项，月末盘点合计 ${money(total)}。下个月同样的品名会自动对上。`:'Imported');
+  render();
+}
+
+let bomSort='menu',bomFilter='all';
 function bomSortSet(v){bomSort=v;render();}function bomFilterSet(v){bomFilter=v;render();}
 function pgBom(){
   const x=d();const zh=LANG==="zh";const w=canW('proc');
@@ -4281,8 +4809,8 @@ function pgBom(){
   const nHigh=info.filter(o=>o.set&&o.cp>35).length,nOk=info.filter(o=>o.set&&o.cp>=28&&o.cp<=35).length,nUnset=info.filter(o=>!o.set).length;
   const avg=info.filter(o=>o.set).reduce((a,o,_,arr)=>a+o.cp/arr.length,0);
   let shown=info.filter(o=>(!q||((o.dc.code||'')+(o.dc.cn||'')+(o.dc.en||'')).toLowerCase().includes(q))&&(bomFilter==='all'||(bomFilter==='high'&&o.set&&o.cp>35)||(bomFilter==='ok'&&o.set&&o.cp>=28&&o.cp<=35)||(bomFilter==='unset'&&!o.set)));
-  shown.sort((a2,b2)=>bomSort==='name'?(a2.dc.cn||'').localeCompare(b2.dc.cn||''):bomSort==='gp'?b2.gp-a2.gp:(b2.cp-a2.cp));
-  const cards=shown.map(({dc,tot,gp,cp,set})=>`<div class="dv-row inv-card ${set&&cp>35?'low':''}" style="cursor:pointer;" onclick="setDcSel(${dc.id})" data-name="${oEsc(((dc.code||'')+' '+(dc.cn||'')+' '+(dc.en||'')).toLowerCase())}">
+  if(bomSort!=='menu')shown.sort((a2,b2)=>bomSort==='name'?(a2.dc.cn||'').localeCompare(b2.dc.cn||''):bomSort==='gp'?b2.gp-a2.gp:(b2.cp-a2.cp));
+  let _lastDg=-1;const cards=shown.map(({dc,tot,gp,cp,set})=>(bomSort==='menu'&&dishGroup(dc)!==_lastDg?(_lastDg=dishGroup(dc),`<div class="grn-day" style="grid-column:1/-1;"><span>${DISH_GROUPS[_lastDg]}</span></div>`):'')+`<div class="dv-row inv-card ${set&&cp>35?'low':''}" style="cursor:pointer;" onclick="setDcSel(${dc.id})" data-name="${oEsc(((dc.code||'')+' '+(dc.cn||'')+' '+(dc.en||'')).toLowerCase())}">
       <div style="min-width:0;"><div class="dv-name">${oEsc(dc.cn||dc.code)}</div><div class="mini">${oEsc(dc.en||'')}${dc.code?' · '+oEsc(dc.code):''}${(dc.ing||[]).length?` · ${(dc.ing||[]).length}${zh?"料":""}`:''}</div>
         <div style="margin-top:4px;">${set?`<span class="pill ${cp>35?'p-r':cp>=28?'p-g':'p-b'}">${zh?'成本率':'Food%'} ${cp.toFixed(0)}%</span>`:`<span class="pill p-n">${zh?'未设成本':'No cost'}</span>`}</div></div>
       <div class="inv-qty"><div class="inv-q">${money(dc.price)}</div><div class="mini">${zh?'成本':'Cost'} ${money(tot)}</div><div class="inv-v ${gp>=0?'pos':'neg'}">${zh?'毛利':'GP'} ${money(gp)}</div>
@@ -4291,7 +4819,7 @@ function pgBom(){
   <div class="fb"><h2 class="h" style="margin:0;">${zh?"配方成本":"Recipe Cost"}</h2>${w?`<div style="display:flex;gap:8px;align-items:center;"><button class="btn brand sm" onclick="formDish()">+ ${zh?"菜品":"Dish"}</button>${actm([{l:zh?"导入菜品表":"Import dishes",on:"importDishForm()"}])}</div>`:''}</div>
   <div class="grid g3 sup-sum"><div class="kpi"><div class="k">${zh?"菜品数":"Dishes"}</div><div class="v sm">${list.length}</div></div><div class="kpi"><div class="k">${zh?"平均成本率":"Avg Food%"}</div><div class="v sm" style="color:${dcCostPctColor(avg)}">${avg.toFixed(1)}%</div></div><div class="kpi"><div class="k">${zh?"成本率偏高":"High"}</div><div class="v sm ${nHigh?'neg':'pos'}">${nHigh}</div></div></div>
   <div class="dv-tools"><input class="dv-search" type="search" placeholder="${zh?'搜索菜名/编号…':'Search…'}" value="${oEsc(dcSearch)}" onchange="setDcSearch(this.value)" autocomplete="off">
-    <div class="seg"><button class="${bomSort==='cp'?'active':''}" onclick="bomSortSet('cp')">${zh?'成本率高':'Food%'}</button><button class="${bomSort==='gp'?'active':''}" onclick="bomSortSet('gp')">${zh?'毛利':'GP'}</button><button class="${bomSort==='name'?'active':''}" onclick="bomSortSet('name')">${zh?'名称':'Name'}</button></div></div>
+    <div class="seg"><button class="${bomSort==='menu'?'active':''}" onclick="bomSortSet('menu')">${zh?'菜单顺序':'Menu'}</button><button class="${bomSort==='cp'?'active':''}" onclick="bomSortSet('cp')">${zh?'成本率高':'Food%'}</button><button class="${bomSort==='gp'?'active':''}" onclick="bomSortSet('gp')">${zh?'毛利':'GP'}</button><button class="${bomSort==='name'?'active':''}" onclick="bomSortSet('name')">${zh?'名称':'Name'}</button></div></div>
   <div class="seg mtabs nox" style="margin-bottom:10px;"><button class="${bomFilter==='all'?'active':''}" onclick="bomFilterSet('all')">${zh?'全部':'All'} ${list.length}</button><button class="${bomFilter==='high'?'active':''}" onclick="bomFilterSet('high')">${zh?'偏高':'High'} ${nHigh}</button><button class="${bomFilter==='ok'?'active':''}" onclick="bomFilterSet('ok')">${zh?'达标':'OK'} ${nOk}</button><button class="${bomFilter==='unset'?'active':''}" onclick="bomFilterSet('unset')">${zh?'未设成本':'No cost'} ${nUnset}</button></div>
   <details class="hintd"><summary>${zh?'说明':'Notes'}</summary><div>${zh?"设定每道菜的成本。可只填一个成本价，或列出食材让系统自动算(BOM)——看每道菜赚多少、成本率健不健康（蓝=偏低，绿=28-35% 达标，红=偏高）。":"Set each dish's cost to see margin."}</div></details>
   <div id="dvList" class="inv-grid">${cards}</div>
@@ -4317,7 +4845,7 @@ async function saveDish(id){const g=x=>document.getElementById(x);
   const rec={code:g('dc_code').value.trim(),cn:g('dc_cn').value.trim(),en:g('dc_en').value.trim(),price:+g('dc_price').value||0};
   if(!d().dishCosts)d().dishCosts=[];
   if(id!=null){const dc=d().dishCosts.find(x=>x.id===id);if(dc){Object.assign(dc,rec);auditLog("编辑菜品成本",dc.cn||dc.code,"","");}}
-  else{rec.id=Math.max(0,...d().dishCosts.map(x=>x.id||0))+1;rec.ing=[];d().dishCosts.push(rec);auditLog("新增菜品成本",rec.cn||rec.code,"","");}
+  else{rec.id=Math.max(0,...d().dishCosts.map(x=>x.id||0))+1;rec.ing=[];d().dishCosts.push(rec);dishSortAll(d().dishCosts);auditLog("新增菜品成本",rec.cn||rec.code,"","");}
   await save();closeM();render();}
 async function delDish(id){if(!confirm(LANG==="zh"?"删除此菜品？":"Delete dish?"))return;const dc=(d().dishCosts||[]).find(x=>x.id===id)||{};d().dishCosts=d().dishCosts.filter(x=>x.id!==id);auditLog("删除菜品成本",dc.cn||dc.code||"","","");await save();render();}
 function formDcIng(dishId,idx){
@@ -4362,7 +4890,7 @@ async function doImportDish(){
   const targets=all?OUTLETS.map(o=>o.id):[curOutlet];const who=curUser?(curUser.name+" ("+curUser.email+")"):ROLES[curRole].name;
   let tot=0;
   for(const oid of targets){const db=DB[oid];if(!db)continue;db.dishCosts=db.dishCosts||[];let added=0;let nid=Math.max(0,...db.dishCosts.map(x=>x.id||0));
-    DISH_CATALOG.forEach(x=>{if(db.dishCosts.some(y=>(y.code&&y.code===x.code)||(y.cn&&y.cn===x.cn)))return;nid++;db.dishCosts.push({id:nid,code:x.code,cn:x.cn,en:x.en,price:x.price,ing:(x.ing||[]).map(i=>({...i}))});added++;});
+    const _nks=new Set(db.dishCosts.map(dishNameKey2));DISH_CATALOG.forEach(x=>{if(db.dishCosts.some(y=>(y.code&&y.code===x.code&&!y.pcode)||(y.cn&&y.cn===x.cn))||_nks.has(dishNameKey2(x))||/合计|total/i.test((x.code||'')+(x.cn||'')))return;nid++;db.dishCosts.push({id:nid,code:x.code,cn:x.cn,en:x.en,price:x.price,ing:(x.ing||[]).map(i=>({...i}))});added++;});
     if(added){db.audit=db.audit||[];db.audit.unshift({date:TODAY+" "+new Date().toTimeString().slice(0,5),user:who,roleKey:curRole,act:"导入菜品成本表",detail:added+(zh?" 道菜":" dishes"),old:"",new:""});await save(oid);tot+=added;}
   }
   _aggCache=null;closeM();render();alert(zh?`已导入 ${tot} 道菜（重复已跳过）。`:`Imported ${tot} dishes.`);
@@ -4446,7 +4974,8 @@ function pgOpexBody(){
   const groups=[
     [LANG==="zh"?"人工成本":"Labour",[["salaries","薪资总额","Salaries"],["epf","EPF (雇主13%)","EPF"],["socso","SOCSO","SOCSO"],["eis","EIS 就业保险","EIS"],["levy","人头税 Levy","Levy"],["ot","加班费 OT","Overtime"]]],
     [LANG==="zh"?"租金":"Rent",[["rent","店面租金","Rent"],["commission","商场抽成","Commission"]]],
-    [LANG==="zh"?"水电煤气":"Utilities",[["electricity","电费 TNB","Electricity"],["water","水费","Water"],["gas","煤气","Gas"]]],
+    [LANG==="zh"?"水电":"Utilities",[["electricity","电费 TNB","Electricity"],["water","水费","Water"]]],
+    [LANG==="zh"?"耗材（煤气·洗碗水·复印卷纸）":"Consumables",[["gas","煤气","Gas"],["dish","洗碗水·清洁用品","Dishwash & cleaning"],["paper","复印卷纸","Receipt paper rolls"],["cons","耗材合计（没分项）","Consumables (total)"]]],
     [LANG==="zh"?"营销与广告费":"Marketing",[["marketing","营销与广告","Marketing & Ads"]]],
     [LANG==="zh"?"维修与保养":"Maintenance",[["maintenance","维修与保养","Maintenance"]]],
     [LANG==="zh"?"日常杂费":"Misc",[["wifi","Wi-Fi","Wifi"],["rubbish","垃圾清理","Rubbish"],["possaas","POS 月租","POS SaaS"],["accounting","会计费","Accounting"],["repair","维修","Repair"]]],
@@ -4459,9 +4988,10 @@ function pgOpexBody(){
   return `<div class="fb"><h2 class="h" style="margin:0;">${LANG==="zh"?"运营开销 OpEx":"Operating Expenses"}</h2>${canW('opex')&&!locked?`<div style="display:flex;gap:8px;align-items:center;"><button class="btn brand sm" onclick="openM('opex')">${LANG==="zh"?"编辑":"Edit"}</button>${canSeeSalary()?actm([{l:LANG==="zh"?"同步人事薪资":"Sync payroll",on:'syncOpexFromPayroll()'}]):''}</div>`:''}</div>
   <div class="seg mtabs" style="margin-bottom:12px;">${availMonths().map(mm=>`<button class="${mm===m?'active':''}" onclick="setCostMonth('${mm}')">${monthLabel2(mm)}${monthLocked(mm)?' 🔒':''}</button>`).join('')}</div>
   <div class="grid g2 sup-sum"><div class="kpi"><div class="k">${LANG==="zh"?"本月 OpEx 总额":"Total OpEx"}</div><div class="v sm neg">${money(total)}</div><div class="mini">${monthLabel2(m)}${locked?(LANG==="zh"?' · 已锁定':' · locked'):''}</div></div><div class="kpi"><div class="k">${LANG==="zh"?"最大一项":"Largest"}</div><div class="v sm">${(function(){let best=['',0];groups.forEach(([g,rows])=>rows.forEach(([k,z,e])=>{const v=opexEffective(o,m,k);if(v>best[1])best=[LANG==="zh"?z:e,v];}));return best[1]?money(best[1]):'—';})()}</div><div class="mini">${(function(){let best=['',0];groups.forEach(([g,rows])=>rows.forEach(([k,z,e])=>{const v=opexEffective(o,m,k);if(v>best[1])best=[LANG==="zh"?z:e,v];}));return best[0]||'';})()}</div></div></div>
-  <div class="hint">${LANG==="zh"?"运营开销按自然月独立核算，直接带入该月损益与净利。人工成本现在手动填；营销/维修/Wi-Fi/垃圾清理/POS月租/会计费/维修杂项这7项直接实时读取「运营开销记录」，加一笔立刻反映，不用同步。":"Per-month OpEx feeds that month's P&L. Labour auto-links to Payroll. Marketing/Maintenance/Misc items live-read from the OpEx Log — no sync needed."}${hideSalary?(LANG==="zh"?" ⚠️ 你的角色只能看人工总数。":" ⚠️ Labour total only."):""}</div>
+  <div class="hint">${LANG==="zh"?"运营开销按自然月独立核算，直接带入该月损益与净利。人工成本：薪资总额手动填，EPF/SOCSO/EIS 按薪资总额自动算（可手动改），人头税按外劳人数算；营销/维修/Wi-Fi/垃圾清理/POS月租/会计费/维修杂项这7项直接实时读取「运营开销记录」，加一笔立刻反映，不用同步。":"Per-month OpEx feeds that month's P&L. Labour auto-links to Payroll. Marketing/Maintenance/Misc items live-read from the OpEx Log — no sync needed."}${hideSalary?(LANG==="zh"?" ⚠️ 你的角色只能看人工总数。":" ⚠️ Labour total only."):""}</div>
   ${locked?`<div class="al al-b" style="margin-bottom:8px;"><div class="t">🔒 ${LANG==="zh"?monthLabel2(m)+" 已月末锁定":"Locked"}</div>${LANG==="zh"?"该月开销已归档固定；如需修改请到『月度核算』解锁。":"Archived; unlock in Monthly."}</div>`:`<div class="hint" style="margin-bottom:8px;">${own?(LANG==="zh"?"📌 本月为专属开销（与其他月独立）。":"📌 Month-specific."):(LANG==="zh"?"📄 本月沿用默认开销；一旦编辑/同步即建立本月专属副本。":"📄 Using default template.")}</div>`}
   ${(!hideSalary&&canSeeSalary())?`<div class="al ${labourSynced?'al-b':'al-a'}" style="margin-bottom:8px;"><div class="t">${labourSynced?('🔗 '+(LANG==="zh"?"人工成本 已与人事薪资一致":"Labour matches payroll")):('⚠️ '+(LANG==="zh"?"人工成本与人事薪资不一致":"Labour differs from payroll"))}</div>${LANG==="zh"?"人事薪资实际：薪资"+money(pl.salaries)+" · OT"+money(pl.ot)+" · EPF"+money(pl.epf)+" · SOCSO"+money(pl.socso)+" · EIS"+money(pl.eis)+" · 人头税"+money(pl.levy)+(labourSynced?"":"　→ 点『🔗同步人事薪资』填入"):""}</div>`:''}
+  ${opexLogBarHTML(m)}
   ${groups.map(([g,rows])=>{
     const isLabour=rows.some(([k])=>labourKeys.includes(k));
     const gtotal=rows.reduce((s,[k])=>s+opexEffective(o,m,k),0);
@@ -4471,7 +5001,7 @@ function pgOpexBody(){
         <div class="row"><span class="mini">${LANG==="zh"?"🔒 个别项目已隐藏（权限限制）":"🔒 Breakdown hidden"}</span><span></span></div></div>`;
     }
     return `<h2 class="h" style="margin-top:14px;">${g} <span class="tag">${money(gtotal)}</span></h2>
-    <div class="pl">${rows.map(([k,z,e])=>{const linked=PAYROLL_ON&&labourKeys.includes(k);const fromLog=typeof OPEXLOG_CATS!=='undefined'&&OPEXLOG_CATS.some(c=>c[0]===k);const ref=plMap[k];const diff=linked&&Math.round((+o[k]||0))!==Math.round(ref||0);return `<div class="row"><span>${LANG==="zh"?z:e}${linked?` <span class="pill p-b" title="${LANG==="zh"?"可从人事薪资联动":"payroll-linked"}">🔗</span>`:''}${fromLog?` <span class="pill p-b" title="${LANG==="zh"?"实时读取运营开销记录":"live from OpEx Log"}">🔗</span>`:''}</span><b${diff?' style="color:var(--amber)"':''}>${money(opexEffective(o,m,k))}${diff?`<br><span class="mini">${LANG==="zh"?"薪资":"HR"} ${money(ref)}</span>`:''}</b></div>`;}).join('')}</div>`;
+    <div class="pl">${rows.map(([k,z,e])=>{const linked=PAYROLL_ON&&labourKeys.includes(k);const fromLog=typeof OPEXLOG_CATS!=='undefined'&&OPEXLOG_CATS.some(c=>c[0]===k);const ref=plMap[k];const diff=linked&&Math.round((+o[k]||0))!==Math.round(ref||0);return `<div class="row"><span>${LANG==="zh"?z:e}${linked?` <span class="pill p-b" title="${LANG==="zh"?"可从人事薪资联动":"payroll-linked"}">🔗</span>`:''}${fromLog?` <span class="pill p-b" title="${LANG==="zh"?"实时读取运营开销记录":"live from OpEx Log"}">🔗</span>`:''}${opexIsAuto(k)?` <span class="pill ${labourMode(o,m)==='auto'?'p-g':'p-b'}">${labourMode(o,m)==='auto'?(LANG==="zh"?"自动":"auto"):(LANG==="zh"?"手动":"manual")}</span>`:''}</span><b${diff?' style="color:var(--amber)"':''}>${money(opexEffective(o,m,k))}${diff?`<br><span class="mini">${LANG==="zh"?"薪资":"HR"} ${money(ref)}</span>`:''}</b></div>`;}).join('')}</div>`;
   }).join('')}
   <div class="pl" style="margin-top:12px;"><div class="row tot"><span>${LANG==="zh"?"每月 OpEx 总额":"Total OpEx"}</span><span>${money(total)}</span></div></div>`;
 }
@@ -4483,12 +5013,13 @@ function backOpexM(){opexMSel=null;render();window.scrollTo(0,0);}
 // 录入分组（不含人工成本；人工成本仍由『财务→运营开销』随人事薪资联动）
 function opexMGroups(){const zh=LANG==="zh";return [
   ["🏠 "+(zh?"租金":"Rent"),[["rent",zh?"店面租金":"Shop Rent"],["commission",zh?"商场抽成":"Mall Commission"]]],
-  ["⚡ "+(zh?"水电煤气":"Utilities"),[["electricity",zh?"电费 TNB":"Electricity TNB"],["water",zh?"水费":"Water"],["gas",zh?"煤气":"Gas"]]],
+  ["⚡ "+(zh?"水电":"Utilities"),[["electricity",zh?"电费 TNB":"Electricity TNB"],["water",zh?"水费":"Water"]]],
+  ["🧴 "+(zh?"耗材（煤气·洗碗水·复印卷纸）":"Consumables"),[["gas",zh?"煤气":"Gas"],["dish",zh?"洗碗水·清洁用品":"Dishwash & cleaning"],["paper",zh?"复印卷纸":"Receipt paper rolls"],["cons",zh?"耗材合计（没分项）":"Consumables (total)"]]],
   ["📣 "+(zh?"营销与广告费":"Marketing"),[["marketing",zh?"营销与广告 Marketing":"Marketing & Ads"]]],
   ["🔧 "+(zh?"维修与保养":"Maintenance"),[["maintenance",zh?"维修与保养 Maintenance":"Maintenance"]]],
   ["🧾 "+(zh?"日常杂费":"Misc"),[["wifi","Wi-Fi"],["rubbish",zh?"垃圾清理":"Rubbish"],["possaas",zh?"POS 月租":"POS SaaS"],["accounting",zh?"会计费":"Accounting"],["repair",zh?"维修杂项":"Repair"]]],
 ]; }
-const OPEXM_KEYS=["rent","commission","electricity","water","gas","marketing","maintenance","wifi","rubbish","possaas","accounting","repair"];
+const OPEXM_KEYS=["rent","commission","electricity","water","gas","dish","paper","cons","marketing","maintenance","wifi","rubbish","possaas","accounting","repair"];
 function opexMSubtotal(o,month){return OPEXM_KEYS.reduce((s,k)=>s+opexEffective(o,month,k),0);}
 function pgOpexM(){if(opexMSel)return pgOpexMBody();return finTabs('opexm')+pgOpexMBody();}
 function pgOpexMBody(){
@@ -4521,6 +5052,13 @@ function pgOpexMBody(){
 /* 「运营开销记录」(采购进销里那份零散流水账) 按类别加总，直接填进「运营开销录入」对应欄位
    (marketing/maintenance/wifi/rubbish/possaas/accounting/repair 两边 key 完全对得上)。
    只覆盖这几个欄位，租金/水电/商场抽成等不受影响；填完还没存档，按『保存本月』才真正写入。 */
+/* 运营开销页「人工成本」上面的「运营开销记录（逐笔）」细长入口条（mk222：从采购进销搬过来） */
+function opexLogBarHTML(m){
+  if(!pageAllowed('opexlog'))return '';
+  const zh=LANG==="zh";const rs=(d().opexLog||[]).filter(r=>(r.date||'').slice(0,7)===m);
+  const t=rs.reduce((q,r)=>q+(+r.amount||0),0);
+  return `<button class="oplog-bar" onclick="opexLogMonth='${m}';goProcSub('opexlog')"><span class="ob-t">${zh?'运营开销记录（逐笔）':'OpEx log (per entry)'}</span><span class="ob-m">${zh?`${monthLabel2(m)} · ${rs.length} 笔`:`${rs.length} entries`}</span><b>${money(t)}</b><i>›</i></button>`;
+}
 function opexLogMonthTotals(month){
   const t={};(d().opexLog||[]).forEach(r=>{if((r.date||'').slice(0,7)!==month)return;t[r.cat]=(t[r.cat]||0)+(+r.amount||0);});
   return t;
@@ -4528,9 +5066,30 @@ function opexLogMonthTotals(month){
 /* 「运营开销记录」里的 7 个类别(营销/维修/Wi-Fi/垃圾清理/POS月租/会计费/维修杂项)是直接实时读取的，
    不用同步按钮、不写死进 o[k]——加一笔记录，运营开销/运营开销录入立刻反映最新数字。
    租金/水电/商场抽成不受影响，仍是手动填在 o[k] 里的。 */
+/* 法定人工成本自动算（业主 2026-12-02）：填了「薪资总额」，EPF/SOCSO/EIS 就按马来西亚雇主比例自动算；人头税＝外劳人数×RM154/月。
+   这一格手动填了（>0）就用手动的；留空/0＝自动。比例：EPF 雇主 13%、SOCSO 雇主约 1.75%、EIS 雇主 0.2%（按薪资总额估算，没有逐人封顶，要精确就手填）。 */
+const OPEX_STAT_PCT={epf:13,socso:1.75,eis:0.2},LEVY_PER_MONTH=154;
+function opexIsAuto(k){return k==='levy'||k in OPEX_STAT_PCT;}
+function opexAutoVal(o,month,k){
+  if(k==='levy'){const n=+(((d().labourCfg||{})[month]||{}).foreign)||0;return Math.round(n*LEVY_PER_MONTH*100)/100;}
+  const r=OPEX_STAT_PCT[k];return r?Math.round((+o.salaries||0)*r)/100:0;
+}
+/* 每个月可选「自动 / 手动」：自动＝按薪资总额的马来西亚比例算；手动＝用自己填的数。没选过：这个月 EPF/SOCSO/EIS/人头税已经有手填的数（>0）＝手动，否则＝自动。 */
+function labourMode(o,month){const c=(d().labourCfg||{})[month];if(c&&(c.mode==='auto'||c.mode==='manual'))return c.mode;return ['epf','socso','eis','levy'].some(k=>+(o||{})[k]>0)?'manual':'auto';}
 function opexEffective(o,month,k){
   if(typeof OPEXLOG_CATS!=='undefined'&&OPEXLOG_CATS.some(c=>c[0]===k))return opexLogMonthTotals(month)[k]||0;
+  if(opexIsAuto(k)&&labourMode(o,month)==='auto')return opexAutoVal(o,month,k);
   return +o[k]||0;
+}
+function labourModeUI(mode){   /* 编辑弹窗里切换 自动/手动：自动＝灰掉、显示按 % 算的数；手动＝可以自己填（第一次先带入自动算的数当起点） */
+  const g=id=>document.getElementById(id);const sal=+((g('ox_salaries')||{}).value)||0;const fe=g('ox_foreign');const n=fe?(+fe.value||0):0;
+  const cur=(g('ox_mode')||{}).value;if(g('ox_mode'))g('ox_mode').value=mode;
+  ['auto','manual'].forEach(m=>{const bt=g('oxmb_'+m);if(bt)bt.classList.toggle('active',m===mode);});
+  ['epf','socso','eis','levy'].forEach(k=>{const el=g('ox_'+k);if(!el)return;
+    const av=(k==='levy'?Math.round(n*LEVY_PER_MONTH*100)/100:Math.round(sal*OPEX_STAT_PCT[k])/100).toFixed(2);
+    if(mode==='auto'){if(cur==='manual')el.dataset.man=el.value;el.value=av;el.disabled=true;}
+    else{el.disabled=false;if(cur==='auto'){el.value=(+el.dataset.man>0)?el.dataset.man:((+el.dataset.stored>0)?el.dataset.stored:av);}}});
+  if(fe)fe.disabled=(mode==='manual');
 }
 async function saveOpexM(){
   const m=opexMSel;if(!m)return;
@@ -4616,7 +5175,8 @@ function renderCharts(f){
     [LANG==="zh"?"食材":"COGS",f.cogs,"#B23A3A"],
     [LANG==="zh"?"人工":"Labour",(+ro.salaries||0)+(+ro.epf||0)+(+ro.socso||0)+(+ro.eis||0)+(+ro.levy||0)+(+ro.ot||0),"#2A5FA0"],
     [LANG==="zh"?"租金":"Rent",(+ro.rent||0)+(+ro.commission||0),"#C08A2E"],
-    [LANG==="zh"?"水电":"Utils",(+ro.electricity||0)+(+ro.water||0)+(+ro.gas||0),"#2E7D46"],
+    [LANG==="zh"?"水电":"Utils",(+ro.electricity||0)+(+ro.water||0),"#2E7D46"],
+    [LANG==="zh"?"耗材":"Consumables",(+ro.gas||0)+(+ro.dish||0)+(+ro.paper||0)+(+ro.cons||0),"#1F8A8A"],
     [LANG==="zh"?"杂费":"Misc",(+ro.wifi||0)+(+ro.rubbish||0)+(+ro.possaas||0)+(+ro.accounting||0)+(+ro.repair||0),"#6B4E9E"],
   ];
   const costTot=costParts.reduce((s,c)=>s+c[1],0);
@@ -4701,30 +5261,55 @@ function pgReportBody(){
 
 /* ================= M10 设置&审计 ================= */
 /* ================= 销售 (POS 数据层) ================= */
-let salesSort='rev';
+let salesSort='qty';
 function salesSortSet(v){salesSort=v;render();}
 function pgSales(){
-  const x=d();const sales=x.sales||[];const zh=LANG==="zh";
-  const rows=sales.map(s=>{const r=(x.recipes||[]).find(rr=>rr.id===s.recipeId);if(!r)return null;const cost=recipeCost(r);return {id:r.id,name:r.name,price:r.price,qty:s.qty,cost,rev:r.price*s.qty,cogs:cost*s.qty,gp:(r.price-cost)*s.qty};}).filter(Boolean);
-  const totRev=rows.reduce((s2,r)=>s2+r.rev,0),totCogs=rows.reduce((s2,r)=>s2+r.cogs,0),totQty=rows.reduce((s2,r)=>s2+(+r.qty||0),0);
-  const net=totRev/1.06,pct=net>0?totCogs/net*100:0,gp=net-totCogs;
-  const sorted=rows.slice().sort((p1,p2)=>salesSort==='qty'?p2.qty-p1.qty:salesSort==='gp'?p2.gp-p1.gp:p2.rev-p1.rev);
-  const cards=sorted.map(r=>{const cp=r.price>0?r.cost/(r.price/1.06)*100:0;const cls=cp>40?'p-r':cp>32?'p-a':'p-g';
-    return `<div class="dv-row inv-card" data-name="${oEsc((r.name||'').toLowerCase())}">
+  /* 销售数据（按月）：看每个月每道菜卖了几份、营业额、毛利；数据来自「月度核算」里导入的 POS 销量 / 手动录入的月销量（d().monthlySales），
+     老板可以点月份标签切换。菜价是含 SST 价（POS 报表金额×1.06），营业额净额＝含税÷1.06。 */
+  const x=d();const zh=LANG==="zh";const m=costMonth;
+  const months=[...new Set([m,TODAY.slice(0,7),...Object.keys(x.monthlySales||{}).filter(k=>(x.monthlySales[k]||[]).length)])].filter(monthOK).sort().reverse();
+  const dishes=x.dishCosts||[];
+  const rows=monthSales(m).map(sv=>{const dc=dishes.find(y=>y.id===sv.dishId);if(!dc)return null;const q=+sv.qty||0;const price=+dc.price||0;const uc=dishCostForMonth(dc,m);
+    return {dc,name:(dc.cn||dc.en||dc.code||''),en:dc.en||'',q,price,uc,rev:price*q,cogs:uc*q,hasCost:uc>0,g:dishGroup(dc)};}).filter(r=>r&&r.q);
+  const totRev=rows.reduce((q,r)=>q+r.rev,0),totQty=rows.reduce((q,r)=>q+r.q,0);const net=totRev/1.06;
+  const costed=rows.filter(r=>r.hasCost);const cRev=costed.reduce((q,r)=>q+r.rev,0),cCogs=costed.reduce((q,r)=>q+r.cogs,0);
+  const pct=cRev>0?cCogs/(cRev/1.06)*100:0;const cover=totRev>0?cRev/totRev*100:0;
+    const card=r=>{const cp=r.hasCost&&r.price>0?r.uc/(r.price/1.06)*100:null;const cls=cp==null?'p-n':cp>40?'p-r':cp>32?'p-a':'p-g';
+    return `<div class="dv-row inv-card" data-name="${oEsc((r.name+' '+r.en+' '+(r.dc.pcode||r.dc.code||'')).toLowerCase())}">
       <div style="min-width:0;"><div class="dv-name">${oEsc(r.name)}</div>
-        <div class="mini">${money(r.price)} × <b>${r.qty}</b> ${zh?'份':''} · ${zh?'单成本':'cost'} ${money(r.cost)}</div>
-        <div style="margin-top:4px;"><span class="pill ${cls}">${zh?'成本率':'Food%'} ${cp.toFixed(0)}%</span></div></div>
-      <div class="inv-qty"><div class="inv-q">${money(r.rev)}</div><div class="mini">COGS ${money(r.cogs)}</div><div class="inv-v ${r.gp<0?'neg':'pos'}">${zh?'毛利':'GP'} ${money(r.gp)}</div></div></div>`;}).join('');
-  return `<div class="fb"><h2 class="h" style="margin:0;">${zh?"销售数据":"Sales"}</h2>${canW('sales')?`<button class="btn brand sm" onclick="openM('sales')">${zh?"录入销量":"Enter Sales"}</button>`:''}</div>
-  <div class="grid g3 sup-sum"><div class="kpi"><div class="k">${zh?"含税营业额":"Gross Sales"}</div><div class="v sm">${money(totRev)}</div><div class="mini">${totQty} ${zh?'份':'pcs'}</div></div>
-    <div class="kpi"><div class="k">${zh?"食材成本 COGS":"COGS"}</div><div class="v sm">${money(totCogs)}</div></div>
-    <div class="kpi"><div class="k">${zh?"食材成本率":"Food%"}</div><div class="v sm ${pct>40?'neg':'pos'}">${pct.toFixed(1)}%</div><div class="mini">${zh?'毛利':'GP'} ${money(gp)}</div></div></div>
-  ${rows.length?`<div class="dv-tools"><input class="dv-search" type="search" placeholder="${zh?'搜索菜品…':'Search dishes…'}" oninput="dvFilter(this.value)" autocomplete="off">
-    <div class="seg"><button class="${salesSort==='rev'?'active':''}" onclick="salesSortSet('rev')">${zh?'营业额':'Revenue'}</button><button class="${salesSort==='qty'?'active':''}" onclick="salesSortSet('qty')">${zh?'销量':'Qty'}</button><button class="${salesSort==='gp'?'active':''}" onclick="salesSortSet('gp')">${zh?'毛利':'GP'}</button></div></div>
-    <div id="dvList" class="inv-grid">${cards}</div>
-    <div class="dv-foot"><span>${zh?'合计毛利（不含 SST）':'Gross profit (ex-SST)'}</span><b>${money(gp)}</b></div>`
-  :`<div class="card" style="padding:26px 18px;text-align:center;"><div style="font-weight:700;font-size:16px;margin-bottom:6px;">${zh?'还没有销量':'No sales yet'}</div><div class="mini" style="margin-bottom:14px;">${zh?'录入每道菜卖了几份，系统自动算营业额和毛利，直接连到利润大盘。以后接上 POS 可自动同步。':'Enter quantities sold; revenue and profit calculate automatically.'}</div>${canW('sales')?`<button class="btn brand" onclick="openM('sales')">${zh?'录入销量':'Enter Sales'}</button>`:''}</div>`}
-  <div class="hint" style="margin-top:12px;">${zh?"试试：去「配方成本」改某道菜的用量，或「采购进货」让食材变贵 → 回来看这里的 COGS 和大盘净利会跟着变。":"Change a recipe or purchase price and come back — COGS and profit follow."}</div>`;
+        <div class="mini">${r.en?oEsc(r.en)+' · ':''}${money(r.price)} × <b>${num(r.q)}</b> ${zh?'份':''}</div>
+        <div style="margin-top:4px;"><span class="pill ${cls}">${cp==null?(zh?'未设成本':'No cost'):(zh?'成本率 ':'Food% ')+cp.toFixed(0)+'%'}</span></div></div>
+      <div class="inv-qty"><div class="inv-q">${money(r.rev)}</div><div class="mini">${zh?'不含税':'ex-SST'} ${money(r.rev/1.06)}</div>${r.hasCost?`<div class="inv-v ${(r.rev/1.06-r.cogs)<0?'neg':'pos'}">${zh?'毛利':'GP'} ${money(r.rev/1.06-r.cogs)}</div>`:''}</div></div>`;};
+  /* 按类别金额横条（老板一眼看出钱主要从哪里来）：按营业额大到小 */
+  const byG={};rows.forEach(r=>{const o=byG[r.g]=byG[r.g]||{q:0,rev:0};o.q+=r.q;o.rev+=r.rev;});
+  const gKeys=Object.keys(byG).map(Number).sort((a1,b1)=>byG[b1].rev-byG[a1].rev);const gMax=Math.max(1,...gKeys.map(k=>byG[k].rev));
+  const gHTML=gKeys.length?`<div class="card" style="padding:14px;margin:10px 0;"><div style="font-weight:800;margin-bottom:8px;">${zh?'按类别':'By category'}</div>${gKeys.map(k=>`<div class="cc-row stk" style="grid-template-columns:96px minmax(40px,1fr) 110px;margin-bottom:6px;"><span class="cc-l">${DISH_GROUPS[k]}</span><span class="cc-bar"><i style="width:${(byG[k].rev/gMax*100).toFixed(1)}%;background:var(--gold,#b8903d)"></i></span><b class="cc-v">${money(byG[k].rev/1.06)}</b></div>`).join('')}<div class="mini">${zh?'金额＝不含 SST 营业额':'ex-SST'}</div></div>`:'';
+  /* 最好卖 / 最差各 5 样（按份数）。最差只从「这个月有卖出」的菜里挑 */
+  const pool=rows.filter(r=>r.g<10);   /* 排行只比「菜」，饮料和白饭不参加（白饭、茶水份数太多会占满榜） */
+  const byQty=pool.slice().sort((p1,p2)=>p2.q-p1.q||p2.rev-p1.rev);const top5=byQty.slice(0,5);
+  const low5=pool.slice().sort((p1,p2)=>p1.q-p2.q||p1.rev-p2.rev).slice(0,5);
+  const rk=(arr,good)=>arr.map((r,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:${i?'1px solid var(--line2,#eee)':'none'};"><span class="pill ${good?'p-g':'p-r'}" style="min-width:22px;text-align:center;">${i+1}</span><span style="flex:1;min-width:0;font-size:13.5px;line-height:1.3;">${oEsc(r.name)}${r.en?`<span class="mini" style="display:block;">${oEsc(r.en)}</span>`:''}</span><b style="white-space:nowrap;">${num(r.q)} ${zh?'份':''}</b></div>`).join('');
+  const rankHTML=pool.length>=2?`<div class="grid g2" style="margin:10px 0;"><div class="card" style="padding:12px 14px;"><div style="font-weight:800;margin-bottom:4px;color:var(--green);">${zh?'最好卖 5 样（不含饮料、白饭）':'Top 5'}</div>${rk(top5,true)}</div><div class="card" style="padding:12px 14px;"><div style="font-weight:800;margin-bottom:4px;color:var(--red);">${zh?'最少卖 5 样（不含饮料、白饭）':'Bottom 5'}</div>${rk(low5,false)}</div></div>`:'';
+  /* 按类别（从鱼开始，顺序同菜单）：每类里最好卖排前面，可以折叠 */
+  const groups={};rows.forEach(r=>{(groups[r.g]=groups[r.g]||[]).push(r);});
+  const sortIn=arr=>arr.slice().sort((p1,p2)=>(p2.q-p1.q)||(p2.rev-p1.rev));   /* 业主要求：每类里一律按份数从多到少（份数一样再按营业额） */
+  const catHTML=Object.keys(groups).map(Number).sort((a1,b1)=>a1-b1).map(k=>{const arr=groups[k];const gq=arr.reduce((q,r)=>q+r.q,0),gr=arr.reduce((q,r)=>q+r.rev,0);
+    return `<details class="card sal-g" open style="padding:0;margin:8px 0;"><summary style="padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;"><b style="flex:1;font-size:15px;">${DISH_GROUPS[k]}</b><span class="mini">${num(gq)} ${zh?'份':''} · ${arr.length} ${zh?'道':''}</span><b>${money(gr/1.06)}</b></summary><div class="inv-grid" style="padding:0 10px 10px;">${sortIn(arr).map(card).join('')}</div></details>`;}).join('');
+  const tabs=`<div class="seg mtabs nox" style="margin:8px 0;">${months.map(mm=>`<button class="${mm===m?'active':''}" onclick="setCostMonth('${mm}')">${monthLabel2(mm)}</button>`).join('')}</div>`;
+  const w=canW('sales');
+  return `<div class="fb"><h2 class="h" style="margin:0;">${zh?"销售数据":"Sales"}</h2>${w?`<div style="display:flex;gap:8px;align-items:center;"><button class="btn brand sm" onclick="posImport('${m}')">${zh?"导入 POS 报表":"Import POS"}</button>${actm([{l:zh?"手动录入销量":"Enter sales",on:`formMonthSale('${m}')`}])}</div>`:''}</div>
+  ${tabs}
+  <div class="grid g3 sup-sum"><div class="kpi"><div class="k">${zh?"净营业额（不含 SST）":"Net sales"}</div><div class="v sm">${money(net)}</div><div class="mini">${zh?'含税 ':'gross '}${money(totRev)} · ${num(totQty)} ${zh?'份':'pcs'}</div></div>
+    <div class="kpi"><div class="k">${zh?"理论食材成本":"Theoretical COGS"}</div><div class="v sm">${money(cCogs)}</div><div class="mini">${zh?`已设成本的菜占营业额 ${cover.toFixed(0)}%`:''}</div></div>
+    <div class="kpi"><div class="k">${zh?"理论成本率":"Theo. Food%"}</div><div class="v sm ${pct>40?'neg':'pos'}">${cRev>0?pct.toFixed(1)+'%':'—'}</div><div class="mini">${zh?'毛利 ':'GP '}${money(cRev/1.06-cCogs)}</div></div></div>
+  ${rows.length?`${gHTML}<div class="dv-tools"><input class="dv-search" type="search" placeholder="${zh?'搜索菜品…':'Search dishes…'}" oninput="dvFilter(this.value)" autocomplete="off">
+</div>
+    ${rankHTML}
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin:2px 0;"><button class="btn ghost sm" onclick="document.querySelectorAll('.sal-g').forEach(e=>e.open=true)">${zh?'全部展开':'Expand all'}</button><button class="btn ghost sm" onclick="document.querySelectorAll('.sal-g').forEach(e=>e.open=false)">${zh?'全部折叠':'Collapse all'}</button></div>
+    <div id="dvList">${catHTML}</div>
+    <div class="dv-foot"><span>${monthLabel2(m)} ${zh?'净营业额':'net'}</span><b>${money(net)}</b></div>`
+  :`<div class="card" style="padding:26px 18px;text-align:center;"><div style="font-weight:700;font-size:16px;margin-bottom:6px;">${zh?monthLabel2(m)+' 还没有销量':'No sales yet'}</div><div class="mini" style="margin-bottom:14px;">${zh?'把 POS 的「Item 销量报表」（Excel/CSV）导入进来，每道菜卖了几份、营业额就会出现在这里，也会带进利润大盘和月度核算。':''}</div>${w?`<button class="btn brand" onclick="posImport('${m}')">${zh?'导入 POS 报表':'Import POS'}</button>`:''}</div>`}
+  <div class="hint" style="margin-top:12px;">${zh?"这里的销量就是「月度核算」里的月销量（同一份数据）。成本率是「理论」的：销量 × 配方成本；利润大盘的食材成本率是按实际进货和盘点算的，两个数不一样是正常的。":""}</div>`;
 }
 
 // 依角色范围过滤可见员工：all=全部, branch=本店全部, self=只有自己
@@ -5854,7 +6439,7 @@ function rankTotals(rows){
 function pgRank(){return finTabs('rank')+pgRankBody();}
 function pgRankBody(){
   const zh=LANG==="zh",cur=TODAY.slice(0,7),pm=prevMonthOf(cur);
-  const months=[prevMonthOf(pm),pm,cur];if(!rankMonth)rankMonth=pm;const m=rankMonth;
+  const months=[prevMonthOf(pm),pm,cur].filter(monthOK);if(!rankMonth||!months.includes(rankMonth))rankMonth=months.includes(pm)?pm:months[months.length-1];const m=rankMonth;
   if(!ROLES[curRole].allBranch)return `<div class="empty">${zh?'各分店排行只给执行董事、人事经理、运营经理看。':'Owner / area managers only.'}</div>`;
   const rows=rankData(m),T=rankTotals(rows);
   const sorted=rows.slice().sort((a,b)=>{
@@ -5954,7 +6539,8 @@ function pgNotif(embedded){
 const BUD_GROUPS=[
   ['人工成本',[['salaries','薪资总额'],['epf','EPF（雇主）'],['socso','SOCSO'],['eis','EIS 就业保险'],['levy','人头税 Levy'],['ot','加班费 OT']]],
   ['租金',[['rent','店面租金'],['commission','商场抽成']]],
-  ['水电煤气',[['electricity','电费 TNB'],['water','水费'],['gas','煤气']]],
+  ['水电',[['electricity','电费 TNB'],['water','水费']]],
+  ['耗材（煤气·洗碗水·复印卷纸）',[['gas','煤气'],['dish','洗碗水·清洁用品'],['paper','复印卷纸'],['cons','耗材合计（没分项）']]],
   ['营销与广告',[['marketing','营销与广告']]],
   ['维修与保养',[['maintenance','维修与保养']]],
   ['日常杂费',[['wifi','Wi-Fi'],['rubbish','垃圾清理'],['possaas','POS 月租'],['accounting','会计费'],['repair','维修']]],
@@ -6226,6 +6812,7 @@ function pgSettings(){
     pAcc&&{k:'acc',t:zh?'账号权限':'Account permissions',d:zh?'管理各岗位可访问的模块':'Manage role access',h:pAcc.body},
     pWl&&{k:'wl',t:strip(pWl.title)||(zh?'员工账号白名单':'Account whitelist'),d:zh?'谁能登录、岗位与分店':'Who can sign in',h:pWl.body},
     pAud&&{k:'aud',t:zh?'员工操作监察':'Activity monitor',d:zh?'跨分店操作记录':'Cross-branch audit',h:pAud.body},
+    oldDataCanDel()&&{k:'old',t:zh?'旧测试资料清理':'Old test data',d:zh?`${monthLabel2(MONTH_FLOOR)} 以前的记录`:'Before start month',h:oldDataPanelHTML()},
     {k:'sto',t:zh?'数据存储与登录':'Storage & login',d:CLOUD?(zh?'云端同步已启用':'Cloud sync on'):(zh?'本地存储模式':'Local mode'),h:stoBody},
   ].filter(Boolean);
   const mobile=window.matchMedia('(max-width:760px)').matches;
@@ -6238,6 +6825,69 @@ function pgSettings(){
   <div class="set-wrap ${mobile&&cur?'on-detail':''}">${mobile&&cur?'':list}${(mobile&&!cur)?'':detail}</div>`;
 }
 
+/* ================= 旧测试资料清理（mk221；只限执行董事/人事经理） ================= */
+const OLD_CATS=[['purchases','进货单','date'],['grn','退货补货','date'],['monthEnd','月末盘点','date'],['wasteLog','报废','date'],['offers','招待赠送','date'],['staffMeals','员工餐','date'],['opexLog','运营开销记录','date'],['transfers','调拨','date'],['staffLoans','借调','date'],['stocktakes','实物盘点','date'],['expiryLots','有效期批次','recv'],['attendance','打卡','date'],['schedule','排班','date'],['leaves','请假','from'],['invScans','拍照识别记录','date']];
+const OLD_MKEYS=[['monthlySales','月销量',1],['opexByMonth','各月开销',1],['monthClose','月结',1],['labourCfg','人工设定',0]];
+const OLD_CC=[['stockByMonth','月初/月末手填数'],['revManual','手填营业额'],['opexLeft','耗材月初剩']];
+let _odSel=null;
+function oldMonthOf(v){const m=String(v||'').slice(0,7);return /^\d{4}-\d{2}$/.test(m)&&m<MONTH_FLOOR?m:null;}
+function oldFinOk(oid){const b=DB[oid];return !!b&&(!b._fin||(FIN_LOADED.has(oid)&&finWriter(oid)));}
+function oldDataScan(){
+  const out={};const add=(m,oid,lab,n)=>{if(!n)return;const o=out[m]=out[m]||{total:0,by:{}};o.total+=n;const b=o.by[oid]=o.by[oid]||{};b[lab]=(b[lab]||0)+n;};
+  for(const o of OUTLETS){const b=DB[o.id];if(!b)continue;
+    for(const[k,lab,f]of OLD_CATS)for(const r of (b[k]||[])){const m=oldMonthOf(r&&r[f]);if(m)add(m,o.id,lab,1);}
+    for(const k of Object.keys(b.tempLogs||{})){const m=oldMonthOf(k);if(m)add(m,o.id,'温度记录',1);}
+    for(const[k,lab]of OLD_MKEYS)for(const mk of Object.keys(b[k]||{})){const m=oldMonthOf(mk);if(m)add(m,o.id,lab,1);}
+    const cc=b.costConfig||{};for(const[k,lab]of OLD_CC)for(const mk of Object.keys(cc[k]||{})){const m=oldMonthOf(mk);if(m)add(m,o.id,lab,1);}
+  }
+  return out;
+}
+function oldDataCanDel(){const r=realRole();return ['owner','hrmanager'].includes(r)&&['owner','hrmanager'].includes(curRole);}
+function odToggle(m,on){_odSel=_odSel||[];_odSel=_odSel.filter(x=>x!==m);if(on)_odSel.push(m);}
+function oldDataPanelHTML(){
+  const sc=oldDataScan();const ms=Object.keys(sc).sort();
+  if(_odSel===null)_odSel=ms.filter(m=>m==='2026-09'||m==='2024-11');
+  _odSel=_odSel.filter(m=>ms.includes(m));
+  const nm=id=>{const o=OUTLETS.find(x=>x.id===id);return o?oEsc(o.name||o.id):id;};
+  const loaded=OUTLETS.filter(o=>DB[o.id]).length;
+  if(!ms.length)return `<div class="card" style="padding:14px;"><b>✅ 没有 ${monthLabel2(MONTH_FLOOR)} 以前的资料</b><div class="mini" style="margin-top:6px;">已检查这部手机载入的 ${loaded} 间店（含中央厨房）。</div></div>`;
+  return `<div class="card" style="padding:14px;">
+    <div class="mini" style="margin-bottom:10px;">下面是 ${monthLabel2(MONTH_FLOOR)} 以前的记录（系统里已经不显示，但还存着）。勾选要删除的月份，按「删除勾选的月份」。删除进货/报废/调拨会照平常删除一样把库存还原；删除前会在每间店留一份备份。已检查 ${loaded} 间店。</div>
+    ${ms.map(m=>{const o=sc[m];return `<details style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;"><summary style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" ${_odSel.includes(m)?'checked':''} onclick="event.stopPropagation()" onchange="odToggle('${m}',this.checked)"><b>${monthLabel2(m)}</b><span class="mini">共 ${o.total} 条</span>${m>='2026-10'?'<span class="mini" style="color:var(--red,#c0392b);font-weight:700;">可能是真实资料（10月成本报告用到），不要勾</span>':''}</summary>
+      <div class="mini" style="margin-top:6px;">${Object.entries(o.by).map(([oid,b])=>`<div>• <b>${nm(oid)}</b>：${Object.entries(b).map(([l,n])=>l+' '+n).join('、')}</div>`).join('')}</div></details>`;}).join('')}
+    <button class="btn" style="margin-top:6px;background:var(--red,#c0392b);color:#fff;" onclick="oldDataDelete()">删除勾选的月份</button></div>`;
+}
+async function oldDataDelete(){
+  if(!oldDataCanDel())return alert('只有执行董事或人事经理可以删除。');
+  const sel=(_odSel||[]).slice().sort();if(!sel.length)return alert('请先勾选月份。');
+  const sc=oldDataScan();const tot=sel.reduce((s,m)=>s+((sc[m]||{}).total||0),0);
+  if(!confirm(`确定删除 ${sel.map(monthLabel2).join('、')} 的全部资料（共 ${tot} 条，所有分店）？\n进货/报废/调拨会照平常删除一样还原库存。`))return;
+  const isSel=v=>{const m=oldMonthOf(v);return !!m&&sel.includes(m);};
+  const prev=curOutlet;const touched=[],skipped=[];let done=0;
+  try{
+    for(const o of OUTLETS){const b=DB[o.id];if(!b)continue;curOutlet=o.id;
+      const bak={ts:new Date().toISOString(),by:curUser?curUser.email:'',months:sel};let n=0,finBak=null;
+      for(const[k,lab,f]of OLD_CATS){const arr=b[k];if(!Array.isArray(arr))continue;const del=arr.filter(r=>r&&isSel(r[f]));if(!del.length)continue;
+        if(k==='purchases')for(const r of del)unreceivePur(r);
+        if(k==='wasteLog')for(const r of del){invReceive(r.item,r.qty,null);if(+r.pcs>0)fishPcsAdj(r.item,+r.pcs);}
+        if(k==='transfers')for(const r of del){if(r.dir==='in')invUnreceive(r.item,r.qty,0);else invReceive(r.item,r.qty,null);}
+        bak[k]=del;b[k]=arr.filter(r=>!del.includes(r));n+=del.length;}
+      if(b.tempLogs){const ks=Object.keys(b.tempLogs).filter(isSel);if(ks.length){bak.tempLogs={};for(const k of ks){bak.tempLogs[k]=b.tempLogs[k];delete b.tempLogs[k];}n+=ks.length;}}
+      const finKs=[];for(const[k]of OLD_MKEYS)for(const mk of Object.keys(b[k]||{}))if(isSel(mk))finKs.push([b,k,mk]);
+      const cc=b.costConfig||{};for(const[k]of OLD_CC)for(const mk of Object.keys(cc[k]||{}))if(isSel(mk))finKs.push([cc,k,mk]);
+      if(finKs.length){const isFinKey=f=>f[0]===cc||['monthlySales','opexByMonth','monthClose'].includes(f[1]);
+        for(const f of finKs){if(isFinKey(f)&&!oldFinOk(o.id)){skipped.push(o.id);continue;}
+          (finBak=finBak||[]).push({k:f[1],m:f[2],cc:f[0]===cc,v:f[0][f[1]][f[2]]});delete f[0][f[1]][f[2]];n+=1;}}
+      if(finBak){const c2=b.costConfig=b.costConfig||{};c2._oldDataBak=(c2._oldDataBak||[]).concat([{ts:bak.ts,by:bak.by,months:sel,fin:finBak}]).slice(-3);}   /* 营业额/开销的备份放在 costConfig（属于财务资料 erpv2:fin:<店>），不放进整包，免得员工读得到 */
+      if(n){b._oldDataBak=(b._oldDataBak||[]).concat([bak]).slice(-3);
+        auditLog('删除旧测试资料',sel.join(', ')+' · '+n+' 条','','');touched.push(o.id);done+=n;}
+    }
+  }finally{curOutlet=prev;_aggCache=null;}
+  for(const oid of touched)await save(oid);
+  const sk=[...new Set(skipped)];
+  render();
+  alert(`已删除 ${done} 条（${touched.length} 间店）。`+(sk.length?`\n有 ${sk.length} 间店的营业额/开销资料这部手机没载入或没有权限，那部分没删：${sk.join(', ')}`:''));
+}
 /* ================= 弹窗表单 ================= */
 function itemOpts(){return d().items.map(i=>`<option value="${i.name}" data-unit="${i.unit}" data-cost="${i.cost}" data-buy="${i.buyUnit}" data-conv="${i.conv}">${i.name}</option>`).join('');}
 function recipeOpts(){return d().recipes.map(r=>`<option value="${r.name}">${r.name}</option>`).join('');}
@@ -6364,7 +7014,12 @@ function openM(type,editId){
       <button class="btn block brand" onclick="saveEmp()">${LANG==="zh"?"保存员工":"Save"}</button>`,
     opex:`<h3>✎ ${LANG==="zh"?"编辑运营开销":"Edit OpEx"} <span class="tag">${monthLabel2(costMonth)}</span> <span class="x" onclick="closeM()">×</span></h3>
       <div class="hint" style="margin-bottom:6px;">${LANG==="zh"?"仅修改本月（"+monthLabel2(costMonth)+"）的开销，其他月份不受影响。营销/维修/Wi-Fi/垃圾清理/POS月租/会计费/维修杂项这7项已改成实时读取「运营开销记录」，这里不能改，要去那边加/改记录。":"Edits this month only. Marketing/Maintenance/Misc items are live from the OpEx Log and can't be edited here."}</div>
-      ${Object.entries(curOpex(costMonth)).map(([k,v])=>{const fromLog=typeof OPEXLOG_CATS!=='undefined'&&OPEXLOG_CATS.some(c=>c[0]===k);return `<div class="fr"><label>${OPEX_ZH[k]&&LANG==='zh'?OPEX_ZH[k]+' · ':''}${k}${fromLog?' （来自开销记录，不能在此改）':''}</label><input id="ox_${k}" type="number" value="${fromLog?opexEffective(curOpex(costMonth),costMonth,k):v}" ${fromLog?'disabled':''}></div>`;}).join('')}
+      ${(function(){/* 顺序和「运营开销」页一样：人工成本 → 租金 → 水电 → 耗材 → 营销 → 维修 → 日常杂费，每组有小标题；不在清单里的旧项目放最后 */
+      const zh=LANG==='zh',base=curOpex(costMonth)||{};
+      const G=[[zh?'人工成本':'Labour',['salaries','epf','socso','eis','levy','ot']],[zh?'租金':'Rent',['rent','commission']],[zh?'水电':'Utilities',['electricity','water']],[zh?'耗材（煤气·洗碗水·复印卷纸）':'Consumables',['gas','dish','paper','cons']],[zh?'营销与广告费':'Marketing',['marketing']],[zh?'维修与保养':'Maintenance',['maintenance']],[zh?'日常杂费':'Misc',['wifi','rubbish','possaas','accounting','repair']]];
+      const used=new Set(),e=[];G.forEach(([g,ks],i)=>{e.push(['#'+i,g]);ks.forEach(k=>{used.add(k);e.push([k,+base[k]||0]);});});
+      Object.keys(base).filter(k=>!used.has(k)).forEach(k=>e.push([k,base[k]]));return e;})().map(([k,v])=>{if(k[0]==='#')return `<h4 style="margin:16px 0 4px;font-size:14px;color:var(--ink);border-bottom:1px solid var(--line2);padding-bottom:4px;">${v}</h4>`;const fromLog=typeof OPEXLOG_CATS!=='undefined'&&OPEXLOG_CATS.some(c=>c[0]===k);const au=opexIsAuto(k);const md=labourMode(curOpex(costMonth),costMonth);const av=au?opexAutoVal(curOpex(costMonth),costMonth,k):0;return `${k==='epf'?`<div class="fr" style="margin-top:10px;"><label>${LANG==='zh'?'EPF / SOCSO / EIS / 人头税 怎么算':'Statutory costs'}</label><input type="hidden" id="ox_mode" value="${md}"><div class="seg"><button type="button" id="oxmb_auto" class="${md==='auto'?'active':''}" onclick="labourModeUI('auto')">${LANG==='zh'?'自动（按马来西亚 %）':'Auto'}</button><button type="button" id="oxmb_manual" class="${md==='manual'?'active':''}" onclick="labourModeUI('manual')">${LANG==='zh'?'手动（自己算了填）':'Manual'}</button></div></div>`:''}<div class="fr"><label>${OPEX_ZH[k]&&LANG==='zh'?OPEX_ZH[k]+' · ':''}${k}${fromLog?' （来自开销记录，不能在此改）':''}</label><input id="ox_${k}" type="number" data-stored="${au?(+v||0):''}" value="${fromLog?opexEffective(curOpex(costMonth),costMonth,k):(au&&md==='auto'?av.toFixed(2):v)}" ${(fromLog||(au&&md==='auto'))?'disabled':''}></div>${k==='levy'?`<div class="fr"><label>${LANG==='zh'?'外劳人数（自动模式：人头税＝人数×RM154/月）':'Foreign workers'}</label><input id="ox_foreign" type="number" inputmode="numeric" min="0" step="1" value="${+(((d().labourCfg||{})[costMonth]||{}).foreign)||''}" ${md==='manual'?'disabled':''}></div>`:''}`;}).join('')}
+      <div class="mini" style="margin:4px 0 8px;">${LANG==='zh'?'自动：EPF 13%、SOCSO 1.75%、EIS 0.2% 按「薪资总额」算（雇主部分，没有逐人封顶）；手动：你自己算好填进去。':''}</div>
       <button class="btn block brand" onclick="saveOpex()">${LANG==="zh"?"保存":"Save"}</button>`,
     suggest:`<h3>🤖 ${LANG==="zh"?"建议订货清单":"Suggested Reorder"} <span class="x" onclick="closeM()">×</span></h3>
       <div class="hint">${LANG==="zh"?"依「安全库存×1.5 − 现有」自动算建议量。":"Par×1.5 − on-hand."}</div>
@@ -6543,8 +7198,12 @@ async function saveLeaveApp(){
 }
 async function saveOpex(){
   if(monthLocked(costMonth))return alert(LANG==="zh"?"本月已锁定。":"Locked.");
-  const o=materializeOpex(costMonth);
-  Object.keys(o).forEach(k=>{if(typeof OPEXLOG_CATS!=='undefined'&&OPEXLOG_CATS.some(c=>c[0]===k))return;const el=document.getElementById('ox_'+k);if(el)o[k]=+el.value||0;});
+  const o=materializeOpex(costMonth);['eis','dish','paper','cons'].forEach(k=>{if(!(k in o))o[k]=0;});
+  const md=(document.getElementById('ox_mode')||{}).value||labourMode(o,costMonth);
+  Object.keys(o).forEach(k=>{if(typeof OPEXLOG_CATS!=='undefined'&&OPEXLOG_CATS.some(c=>c[0]===k))return;if(md==='auto'&&opexIsAuto(k))return;   /* 自动模式：不动之前手填的数，切回手动还找得回来 */
+    const el=document.getElementById('ox_'+k);if(el)o[k]=+el.value||0;});
+  {const fe=document.getElementById('ox_foreign');d().labourCfg=d().labourCfg||{};
+   const c=Object.assign({},d().labourCfg[costMonth],{mode:md});if(fe)c.foreign=Math.max(0,Math.floor(+fe.value||0));d().labourCfg[costMonth]=c;}
   auditLog("修改OpEx","运营开销更新 "+monthLabel2(costMonth),"","");await save();closeM();render();
 }
 function exportCSV(){
@@ -6569,12 +7228,12 @@ function setOpexLogMonth(m){opexLogMonth=m;render();window.scrollTo(0,0);}
 function setGrnMonth(m){grnMonth=m;render();window.scrollTo(0,0);}
 function setOfferMonth(m){offerMonth=m;render();window.scrollTo(0,0);}
 function setTransferMonth(m){transferMonth=m;render();window.scrollTo(0,0);}
-function logMonths(recs){const s=new Set((recs||[]).map(r=>(r.date||'').slice(0,7)).filter(Boolean));s.add(TODAY.slice(0,7));return [...s].sort().reverse();}
+function logMonths(recs){const s=new Set((recs||[]).map(r=>(r.date||'').slice(0,7)).filter(monthOK));s.add(TODAY.slice(0,7));return [...s].sort().reverse();}
 function logMonthTabs(months,cur,setter){return `<div class="seg" style="flex-wrap:wrap;margin-bottom:8px;">${months.map(m=>`<button class="${m===cur?'active':''}" onclick="${setter}('${m}')">${monthLabel(m)}</button>`).join('')}</div>`;}
 let gridCurMonth='';                            // 当前网格实际渲染的月份（合计计算以此为准，避免 ledgerMonth='all' 导致合计归零）
 function setLedgerMonth(v){ledgerMonth=v;render();window.scrollTo(0,0);}
 function monthLabel(ymk){if(ymk==='all')return LANG==="zh"?"全部月份":"All months";const[y,m]=ymk.split('-');return LANG==="zh"?(y+"年"+(+m)+"月"):(ymk);}
-const PROC_SUB={ordersheet:'proc',purchase:'proc',grn:'proc',transfer:'transfer',waste2:'waste',offer:'ent',monthend:'stock',opexlog:'opex',pricechg:'proc'};
+const PROC_SUB={ordersheet:'proc',purchase:'proc',grn:'proc',transfer:'transfer',waste2:'waste',offer:'ent',staffmeal:'ent',monthend:'stock',opexlog:'opex',pricechg:'proc'};
 function subCan(p){return PROC_SUB[p]?can(PROC_SUB[p]):can(p);}   // 子页读权限
 function subCanW(p){return PROC_SUB[p]?canW(PROC_SUB[p]):canW(p);}// 子页写权限（汇总视图只读）
 function setSupplier(n){selSupplier=n;ledgerMonth='all';render();window.scrollTo(0,0);}
@@ -6582,11 +7241,17 @@ function backSupplier(){selSupplier=null;ledgerMonth='all';render();window.scrol
 function goProcSub(p){selSupplier=null;nav(p);}
 
 /* ---- 简易表单弹窗（复用既有 #mbox/#mbg，不干扰 openM）---- */
-const OPEX_ZH={rent:'租金',commission:'佣金',salaries:'薪水',epf:'EPF 公积金',socso:'SOCSO 社险',levy:'外劳税 Levy',ot:'加班 OT',utilities:'水电',water:'水费',electric:'电费',gas:'煤气',marketing:'营销',maintenance:'维修',wifi:'Wi-Fi',misc:'杂项',insurance:'保险',accounting:'会计费',pos:'POS 月租',cleaning:'垃圾清理'};
+const OPEX_ZH={rent:'店面租金',commission:'商场抽成',salaries:'薪资总额',epf:'EPF（雇主）',socso:'SOCSO',eis:'EIS 就业保险',levy:'人头税 Levy',ot:'加班费 OT',utilities:'水电',water:'水费',electric:'电费',gas:'煤气',dish:'洗碗水·清洁用品',paper:'复印卷纸',cons:'耗材合计（没分项）',marketing:'营销',maintenance:'维修',wifi:'Wi-Fi',misc:'杂项',insurance:'保险',accounting:'会计费',pos:'POS 月租',cleaning:'垃圾清理'};
 /* 弹窗标题前的表情/符号统一去掉（mk93）*/
 function tidyModalTitle(){const h=document.querySelector('#mbox h3');if(!h)return;const n=h.firstChild;if(n&&n.nodeType===3){const t=n.nodeValue.replace(/^[\s\u2190-\u2BFF\u{1F000}-\u{1FFFF}\uFE0F\u200D+]+/u,'');if(t!==n.nodeValue)n.nodeValue=t;}}
-function openForm(html){const mb=document.getElementById('mbox');mb.classList.remove('m-wide');mb.innerHTML=html;document.getElementById('mbg').classList.add('show');tidyModalTitle();}
+function openForm(html){const mb=document.getElementById('mbox');mb.classList.remove('m-wide');mb.classList.remove('m-rs');mb.style.width='';mb.style.height='';mb.style.minHeight='';mb.dataset.rsKey='';mb.innerHTML=html;document.getElementById('mbg').classList.add('show');tidyModalTitle();}
 
+function mResizable(key){   /* 打开后调用：电脑上（≥761px）这个窗可以拖右下角改大小；同一种窗重画时保留你拉好的大小 */
+  if(window.innerWidth<761)return;const mb=document.getElementById('mbox');if(!mb)return;
+  window._mRs=window._mRs||{};if(!window._mRs[key])window._mRs[key]={min:Math.min(mb.offsetHeight,window.innerHeight),w0:mb.offsetWidth};
+  const o=window._mRs[key];mb.classList.add('m-rs');mb.dataset.rsKey=key;mb.style.minHeight=o.min+'px';mb.style.height=(o.h||o.min)+'px';mb.style.width=(o.w||o.w0||560)+'px';
+  if(!mb._rsObs&&window.ResizeObserver){mb._rsObs=new ResizeObserver(()=>{const k=mb.dataset.rsKey;if(!k||!mb.classList.contains('m-rs'))return;const z=window._mRs[k];if(z&&mb.style.height){z.w=mb.offsetWidth;z.h=mb.offsetHeight;}});mb._rsObs.observe(mb);}
+}
 /* ---- 供应商主档（复用 vendors）---- */
 function supplierList(){return d().vendors||[];}
 async function addSupplier(){const n=prompt(LANG==="zh"?"新供应商名称 Supplier name":"Supplier name");if(!n||!n.trim())return;const id=Math.max(0,...supplierList().map(v=>v.id))+1;d().vendors.push({id,name:n.trim(),terms:30});auditLog("新增供应商",n.trim(),"","");await save();render();}
@@ -6726,11 +7391,11 @@ function myNow(){return new Date(Date.now()+8*3600*1000);}
 function autoGridMonth(){
   const n=myNow(),y=n.getUTCFullYear(),m=n.getUTCMonth()+1,day=n.getUTCDate(),hr=n.getUTCHours();
   if(day===1&&hr<9)return false;                      // 1 号 9 点之前还不创建
-  const key=y+'-'+String(m).padStart(2,'0');const x=d();if(!Array.isArray(x.gridMonths))x.gridMonths=monthsFrom('2026-06');
+  const key=y+'-'+String(m).padStart(2,'0');const x=d();if(!Array.isArray(x.gridMonths))x.gridMonths=monthsFrom(MONTH_FLOOR);
   if(x.gridMonthAuto===key)return false;
   x.gridMonthAuto=key;if(!x.gridMonths.includes(key)){x.gridMonths.push(key);}return true;
 }
-function ensureGridMonths(){if(!Array.isArray(d().gridMonths))d().gridMonths=monthsFrom('2026-06');if(autoGridMonth())setTimeout(()=>{try{save();}catch(e){}},0);return d().gridMonths;}
+function ensureGridMonths(){if(!Array.isArray(d().gridMonths))d().gridMonths=monthsFrom(MONTH_FLOOR);if(autoGridMonth())setTimeout(()=>{try{save();}catch(e){}},0);return d().gridMonths;}
 setInterval(()=>{try{if(typeof AUTH==='function'&&curUser&&['purchase','grn','monthend'].includes(curPage)&&autoGridMonth()){save();if(!isBusyEditing())render();}}catch(e){}},60000);
 // 长按月份（0.5 秒）：运营经理以上可编辑 / 删除
 function canMonthEdit(){return ['owner','hrmanager','area'].includes(curRole)&&(!curUser||['owner','hrmanager','area'].includes(curUser.role));}
@@ -6812,7 +7477,9 @@ function monthMedianPrice(sup,item,month){
 function gridUnitPrice(mod,sup,cid,month){
   const c=gridCatRow(sup,cid);if(!c)return 0;
   if(mod==='monthend'){const med=monthMedianPrice(sup,c.name,month);if(med>0)return med;}
-  return +c.price||0;
+  if(+c.price>0)return +c.price;
+  if(mod==='monthend'){const r=(d().monthEnd||[]).find(x=>x.supplier===sup&&x.cid===cid&&(x.date||'').slice(0,7)===month&&+x.unitPrice>0);if(r)return +r.unitPrice;}   // 没有进货价、品项也没设价：沿用这格已记的单价（例如 Excel 导入的），不要改一次数量就变 0
+  return 0;
 }
 async function setGridQty(mod,sup,cid,date,val){
   const qty=+val||0;const cfg=ledgerCfg(mod);d()[cfg.arr]=d()[cfg.arr]||[];const arr=d()[cfg.arr];
@@ -6820,7 +7487,7 @@ async function setGridQty(mod,sup,cid,date,val){
   let rec=arr.find(r=>r.supplier===sup&&r.cid===cid&&r.date===date);const oldQty=rec?+rec.qty||0:0;
   if(qty<=0){if(rec){if(mod==='purchase')unreceivePur(rec);if(mod==='monthend'&&+rec.pcs>0){rec.qty=0;rec.price=0;}else arr.splice(arr.indexOf(rec),1);}}
   else{if(!rec){rec={supplier:sup,date,cid,item,code:cat?cat.code:'',qty:0,weight:0,unitPrice:unit,price:0,note:''};arr.push(rec);}
-    rec.cid=cid;rec.item=item;rec.unitPrice=unit;rec.qty=qty;rec.price=+(qty*unit).toFixed(2);if(mod==='monthend'){delete rec.cu;delete rec.cq;delete rec.cn;}   // 多单位显示字段只由卡片视图的 meCount 重新写if(cat){rec.code=cat.code;rec.uom=cat.uom||'';}rec.invoice=gridInv(mod,sup,date);
+    rec.cid=cid;rec.item=item;rec.unitPrice=unit;rec.qty=qty;rec.price=+(qty*unit).toFixed(2);if(mod==='monthend'){delete rec.cu;delete rec.cq;delete rec.cn;}   /* 多单位显示字段只由卡片视图的 meCount 重新写 */ if(cat){rec.code=cat.code;rec.uom=cat.uom||'';}rec.invoice=gridInv(mod,sup,date);
     if(mod==='purchase'){const dq=qty-oldQty;if(dq>0)invReceive(item,dq,dq*unit,null,null,date);else if(dq<0)invUnreceive(item,-dq,(-dq)*unit,rec);}}
   gridRecalc(mod,sup);gridSave(mod,sup); // 即时算合计；存档延后防卡
 }
@@ -7290,7 +7957,7 @@ async function pcDecide(key,st){
 function pcSetThreshold(){const v=prompt(LANG==="zh"?'涨跌超过百分之几就提醒？（现在 '+priceAlertPct()+'%）':'Alert when price moves more than (%):',priceAlertPct());if(v==null)return;const n=+v;if(!(n>0&&n<100))return alert(LANG==="zh"?'请输入 1–99 之间的数字':'Enter 1-99');d().priceAlertPct=n;save();render();}
 function pgPriceChg(){
   const zh=LANG==="zh",w=subCanW('purchase');const all=priceChanges();
-  const months=[...new Set(all.map(c=>(c.date||'').slice(0,7)))].sort().reverse();
+  const months=[...new Set(all.map(c=>(c.date||'').slice(0,7)))].filter(monthOK).sort().reverse();
   const inM=all.filter(c=>pcMonth==='all'||(c.date||'').slice(0,7)===pcMonth);
   const cnt=k=>inM.filter(c=>c.st===k).length;
   const list=inM.filter(c=>pcFilter==='all'||c.st===pcFilter);
@@ -7346,13 +8013,13 @@ function pgLedger(mod){
         <div class="kpi sup-sum-3"><div class="k">${zh?'供应商':'Suppliers'}</div><div class="v sm">${rows.length}</div><div class="mini">${zh?'点下面一家开始录':'tap one to start'}</div></div></div>
       <input class="sup-search" type="search" placeholder="${zh?'搜索供应商…':'Search suppliers…'}" value="${oEsc(supQuery||'')}" oninput="supFilter(this.value)" autocomplete="off">
       <div class="hint" style="margin-top:8px;">${zh?"点一家 → 选月份 → 直接在表格填数量，今天录过的会排在最前面。":"Tap a supplier → pick a month → type quantities. Suppliers entered today come first."}</div>
-      ${writable?`<div class="dv-tools">${mod==='purchase'&&AUTH()?`<button class="btn brand sm" onclick="invScan('')">${zh?'拍照识别':'Scan invoice'}</button>`:''}<button class="btn ghost sm" onclick="addSupplier()">+ ${zh?"新增供应商":"Add Supplier"}</button>${actm([{l:supManage?(zh?'完成管理':'Done managing'):(zh?'管理供应商（改名/删除）':'Manage suppliers'),on:'supManage=!supManage;render()'},{l:zh?'批量导入':'Bulk import',on:"bulkAddForm('supplier')"},sups.length&&{l:zh?'清空全部':'Clear all',on:'clearSuppliers()',danger:true}])}</div>`:''}
+      ${writable?`<div class="dv-tools">${mod==='monthend'?`<button class="btn brand sm" onclick="meiImport()">${zh?'导入 Excel 盘点':'Import Excel count'}</button>`:''}${mod==='purchase'&&AUTH()?`<button class="btn brand sm" onclick="invScan('')">${zh?'拍照识别':'Scan invoice'}</button>`:''}<button class="btn ghost sm" onclick="addSupplier()">+ ${zh?"新增供应商":"Add Supplier"}</button>${actm([{l:supManage?(zh?'完成管理':'Done managing'):(zh?'管理供应商（改名/删除）':'Manage suppliers'),on:'supManage=!supManage;render()'},{l:zh?'批量导入':'Bulk import',on:"bulkAddForm('supplier')"},sups.length&&{l:zh?'清空全部':'Clear all',on:'clearSuppliers()',danger:true}])}</div>`:''}
       <div id="supList">${cards}</div>`;
   }
   // —— 单一供应商：按月整表录入（网格）——
   const arrAll=arr.filter(r=>r.supplier===selSupplier);
   const dataMonths=[...new Set(arrAll.map(r=>(r.date||'').slice(0,7)).filter(Boolean))];
-  const months=[...new Set([...ensureGridMonths(),...dataMonths])].sort().reverse();
+  const months=[...new Set([...ensureGridMonths(),...dataMonths])].filter(monthOK).sort().reverse();
   const curM=(ledgerMonth!=='all'&&months.includes(ledgerMonth))?ledgerMonth:(months.includes(TODAY.slice(0,7))?TODAY.slice(0,7):months[0]);
   const supHead=`<div class="fb"><h2 class="h" style="margin:0;">${cfg.icon} ${selSupplier}</h2><button class="btn ghost sm" onclick="backSupplier()">← ${LANG==="zh"?"供应商列表":"Suppliers"}</button></div>`;
   const tabs=`<div class="seg mtabs" style="flex-wrap:wrap;margin-bottom:8px;">${months.map(m=>`<button class="${m===curM?'active':''}" onclick="mTap('${m}')" onpointerdown="mLP(event,'${m}','${mod}')" onpointerup="mLPc()" onpointerleave="mLPc()" onpointercancel="mLPc()" oncontextmenu="return false">${monthLabel(m)}</button>`).join('')}${writable?`<button onclick="addGridMonth()">+ ${LANG==="zh"?"月份":"Month"}</button>`:''}</div>`;
@@ -7596,7 +8263,7 @@ function pgOpexLog(){
       return `<div class="dv-row inv-card" data-name="${oEsc((opexLogCatLabel(r.cat)+' '+(r.invoiceNo||'')+' '+(r.note||'')).toLowerCase())}">
         <div style="min-width:0;"><div class="dv-name">${opexLogCatLabel(r.cat)}</div><div class="mini">${r.invoiceNo?'Invoice '+oEsc(r.invoiceNo):(zh?'无 Invoice 号':'No invoice no.')}</div>${r.note?`<div class="mini">${oEsc(r.note)}</div>`:''}</div>
         <div class="inv-qty"><div class="inv-q">${money(r.amount)}</div>${writable?`<div class="inv-act"><button class="ib" onclick="formOpexLog(${gi})">✏️</button><button class="ib" onclick="delOpexLog(${gi})">🗑️</button></div>`:''}</div></div>`;}).join('');}).join('');
-  return `<div class="fb"><h2 class="h" style="margin:0;">${zh?"运营开销记录":"OpEx Log"}</h2><div style="display:flex;gap:8px;align-items:center;">${writable?`<button class="btn brand sm" onclick="formOpexLog()">+ ${zh?"新增开销":"Add"}</button>`:''}<button class="btn ghost sm" onclick="nav('proc')">← ${zh?"返回":"Back"}</button></div></div>
+  return `<div class="fb"><h2 class="h" style="margin:0;">${zh?"运营开销记录":"OpEx Log"}</h2><div style="display:flex;gap:8px;align-items:center;">${writable?`<button class="btn brand sm" onclick="formOpexLog()">+ ${zh?"新增开销":"Add"}</button>`:''}<button class="btn ghost sm" onclick="nav('opex')">← ${zh?"返回运营开销":"Back"}</button></div></div>
   ${logMonthTabs(months,cur,'setOpexLogMonth').replace('class="seg"','class="seg mtabs nox"')}
   <div class="grid g2 sup-sum"><div class="kpi"><div class="k">${zh?"本月笔数":"Records"}</div><div class="v sm">${mrs.length}</div></div><div class="kpi"><div class="k">${zh?"本月开销总额":"Total"}</div><div class="v sm neg">${money(tot)}</div></div></div>
   <details class="hintd"><summary>${zh?'说明':'Notes'}</summary><div>${zh?"按月分开。记录 类别·日期·Invoice No.·金额·备注，跟「运营开销」预算表是两回事，这里是零散开销的流水账；营销/维修/Wi-Fi 等项会实时带进「运营开销」。":"A running log of small expenses, by month."}</div></details>
@@ -7649,6 +8316,7 @@ function pgOffer(){
   ${logMonthTabs(months,cur,'setOfferMonth').replace('class="seg"','class="seg mtabs nox"')}
   <div class="grid g3 sup-sum"><div class="kpi"><div class="k">${zh?"本月总额":"Total"}</div><div class="v sm warnc">${money(tot)}</div><div class="mini">${mrs.length} ${zh?'笔':''}</div></div><div class="kpi"><div class="k">ENT ${zh?"招待":""}</div><div class="v sm">${money(sumT(ent))}</div><div class="mini">${ent.length} ${zh?'笔':''}</div></div><div class="kpi"><div class="k">Offer ${zh?"赠送":""}</div><div class="v sm">${money(sumT(off))}</div><div class="mini">${off.length} ${zh?'笔':''}</div></div></div>
   <details class="hintd"><summary>${zh?'说明':'Notes'}</summary><div>${zh?"按月分开。日期 · 收据号码 · 类别(ENT/Offer) · 品项 · 当事人 · 金额(含SST6%) · 原因（跟随牛室 ENT/Offer 表）。":"By month."}</div></details>
+  ${(function(){const o=mrs.filter(isStaffMealOffer);return o.length?`<div class="mini" style="margin:0 0 8px;color:var(--amber);">${zh?`这个月有 ${o.length} 笔原因写「员工餐」（售价 ${money(o.reduce((q,r)=>q+(+r.total||0),0))}）。算食材成本时不扣这几笔，避免和「员工餐」页重复；员工餐请改记到「员工餐」页（记成本价）。`:''}</div>`:'';})()}
   ${offerReasonHTML(mrs)}
   ${mrs.length?`<div class="dv-tools"><input class="dv-search" type="search" placeholder="${zh?'搜索品项/当事人/收据号…':'Search…'}" oninput="dvFilter(this.value)" autocomplete="off"><div class="seg"><button class="${offerSort==='date'?'active':''}" onclick="offerSortSet('date')">${zh?'按日期':'By date'}</button><button class="${offerSort==='amt'?'active':''}" onclick="offerSortSet('amt')">${zh?'按金额':'By amount'}</button></div></div>
   <div class="seg mtabs nox" style="margin-bottom:10px;"><button class="${offerType==='all'?'active':''}" onclick="offerTypeSet('all')">${zh?'全部':'All'}</button><button class="${offerType==='ENT'?'active':''}" onclick="offerTypeSet('ENT')">ENT</button><button class="${offerType==='Offer'?'active':''}" onclick="offerTypeSet('Offer')">Offer</button></div>`:''}
@@ -7676,6 +8344,53 @@ async function saveOffer(editIdx){const g=id=>document.getElementById(id);
   else{d().offers.unshift(rec);auditLog("招待赠送",rec.type+" "+rec.item,"",money(rec.total));}
   await save();closeM();render();}
 async function delOffer(gi){if(!confirm(LANG==="zh"?"删除此招待？":"Delete?"))return;const old=d().offers[gi]||{};d().offers.splice(gi,1);auditLog("删除招待",(old.type||'')+" "+(old.item||''),money(old.total),"");await save();render();}
+
+/* ============ 员工餐（mk197）：记「成本价」，从实耗食材成本里扣掉（业主的成本表：实耗 − 招待 − 员工餐 ＝ 实际食材成本）============
+   数据：d().staffMeals=[{id,date,cost,pax,note}]，cost ＝ 这餐用掉的食材成本（不是售价）。
+   招待赠送里原因写「员工餐」的旧记录不会重复扣（见 isStaffMealOffer），请改记到这页。已锁定的月份不能改。 */
+let smMonth='';
+function setSmMonth(m){smMonth=m;render();window.scrollTo(0,0);}
+function pgStaffMeal(){
+  const zh=LANG==="zh";const x=d();const writable=subCanW('staffmeal');
+  const all=(x.staffMeals||[]).slice();const months=logMonths(all);const cur=(smMonth&&months.includes(smMonth))?smMonth:months[0];
+  const mrs=all.filter(r=>(r.date||'').slice(0,7)===cur);const tot=mrs.reduce((q,r)=>q+(+r.cost||0),0);
+  const days=new Set(mrs.map(r=>r.date)).size;const wd=zh?['日','一','二','三','四','五','六']:['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const locked=monthLocked(cur);
+  const card=r=>{const gi=x.staffMeals.indexOf(r);return `<div class="dv-row inv-card"><div style="min-width:0;"><div class="dv-name">${zh?'员工餐':'Staff meal'}${r.pax?` <span class="pill p-b">${+r.pax} ${zh?'人':'pax'}</span>`:''}</div>${r.note?`<div class="mini">${oEsc(r.note)}</div>`:''}</div>
+      <div class="inv-qty"><div class="inv-q">${money(r.cost)}</div><div class="mini">${zh?'成本价':'cost'}</div>${(writable&&!locked)?`<div class="inv-act"><button class="ib" onclick="formStaffMeal(${gi})">✏️</button><button class="ib" onclick="delStaffMeal(${gi})">🗑️</button></div>`:''}</div></div>`;};
+  const byDate={};mrs.forEach(r=>{(byDate[r.date||'']=byDate[r.date||'']||[]).push(r);});
+  const body=Object.keys(byDate).sort().reverse().map(dt=>{const dd=new Date(dt+'T00:00:00');const t=byDate[dt].reduce((q,r)=>q+(+r.cost||0),0);
+    return `<div class="grn-day"><span>${zh?`${dd.getMonth()+1}月${dd.getDate()}日 · 周${wd[dd.getDay()]}`:dt}${dt===TODAY?` <span class="pill p-g">${zh?'今天':'Today'}</span>`:''}</span><b>${money(t)}</b></div><div class="inv-grid">${byDate[dt].map(card).join('')}</div>`;}).join('');
+  return `<div class="fb"><h2 class="h" style="margin:0;">${zh?'员工餐':'Staff Meals'}</h2><div style="display:flex;gap:8px;align-items:center;">${(writable&&!locked)?`<button class="btn brand sm" onclick="formStaffMeal()">+ ${zh?'记员工餐':'Add'}</button>`:''}<button class="btn ghost sm" onclick="nav('proc')">← ${zh?'返回':'Back'}</button></div></div>
+  ${logMonthTabs(months,cur,'setSmMonth').replace('class="seg"','class="seg mtabs nox"')}
+  <div class="grid g3 sup-sum"><div class="kpi"><div class="k">${zh?'本月员工餐成本':'Total cost'}</div><div class="v sm">${money(tot)}</div><div class="mini">${mrs.length} ${zh?'笔':''}</div></div><div class="kpi"><div class="k">${zh?'有记录的天数':'Days'}</div><div class="v sm">${days}</div></div><div class="kpi"><div class="k">${zh?'平均每天':'Avg / day'}</div><div class="v sm">${days?money(tot/days):'—'}</div></div></div>
+  <details class="hintd"><summary>${zh?'说明':'Notes'}</summary><div>${zh?'这里记员工吃掉的食材「成本价」（不是售价）。记在这里的钱，会从「利润大盘」的实耗食材成本里扣掉，算出「实际食材成本」；它仍然是店的开销，会另列一行，所以净利润不会变多。':'Enter food cost (not selling price).'}</div></details>
+  ${locked?`<div class="mini" style="margin:6px 0;color:var(--amber);">${zh?'这个月已经结账锁定，不能再改。':''}</div>`:''}
+  <div id="dvList">${body||`<div class="empty">${zh?'本月还没有员工餐记录':'None'}</div>`}</div>
+  <div class="dv-foot"><span>${monthLabel(cur)} ${zh?'合计':'total'}</span><b>${money(tot)}</b></div>`;
+}
+function formStaffMeal(editIdx){
+  const r=(editIdx!=null)?(d().staffMeals||[])[editIdx]:null;const zh=LANG==="zh";
+  openForm(`<h3>${r?(zh?'编辑员工餐':'Edit'):(zh?'记员工餐':'Staff meal')} <span class="x" onclick="closeM()">×</span></h3>
+    <div class="fr"><label>${zh?'日期':'Date'}</label><input id="sm_date" type="date" value="${r?r.date:((smMonth&&smMonth!==TODAY.slice(0,7))?smMonth+'-01':TODAY)}"></div>
+    <div class="fg2"><div class="fr"><label>${zh?'成本 RM（食材成本价，不是售价）':'Cost RM'}</label><input id="sm_cost" type="number" inputmode="decimal" step="0.01" value="${r?r.cost:''}"></div>
+      <div class="fr"><label>${zh?'几个人吃（可不填）':'People'}</label><input id="sm_pax" type="number" inputmode="numeric" value="${r&&r.pax?r.pax:''}"></div></div>
+    <div class="fr"><label>${zh?'备注（可不填）':'Note'}</label><input id="sm_note" value="${r?oEsc(r.note||''):''}"></div>
+    <button class="btn block brand" onclick="saveStaffMeal(${r?editIdx:'null'})">${zh?'保存':'Save'}</button>`);
+}
+async function saveStaffMeal(editIdx){const g=id=>document.getElementById(id);const zh=LANG==="zh";
+  if(!subCanW('staffmeal'))return;
+  const date=g('sm_date').value||TODAY,cost=+g('sm_cost').value;
+  if(!(cost>0))return alert(zh?'请填成本金额（要大于 0）':'Enter cost');
+  if(monthLocked(date.slice(0,7)))return alert(zh?'这个月已经结账锁定，不能改':'Month locked');
+  const x=d();if(!x.staffMeals)x.staffMeals=[];
+  const rec={id:(editIdx!=null&&x.staffMeals[editIdx])?x.staffMeals[editIdx].id:'sm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date,cost:Math.round(cost*100)/100,pax:+g('sm_pax').value||0,note:g('sm_note').value.trim()};
+  if(editIdx!=null&&x.staffMeals[editIdx]){const old=x.staffMeals[editIdx];if(monthLocked((old.date||'').slice(0,7)))return alert(zh?'原记录所在月份已锁定':'Locked');auditLog('编辑员工餐',date,money(old.cost),money(rec.cost));x.staffMeals[editIdx]=rec;}
+  else{x.staffMeals.unshift(rec);auditLog('员工餐',date,'',money(rec.cost));}
+  await save();closeM();render();}
+async function delStaffMeal(gi){const x=d();const old=(x.staffMeals||[])[gi];if(!old)return;
+  if(monthLocked((old.date||'').slice(0,7)))return alert(LANG==="zh"?'这个月已经结账锁定，不能删':'Locked');
+  if(!confirm(LANG==="zh"?'删除这笔员工餐？':'Delete?'))return;x.staffMeals.splice(gi,1);auditLog('删除员工餐',old.date||'',money(old.cost),'');await save();render();}
 
 /* 路由封装：三个供应商账册 */
 function pgPurchase(){return pgLedger('purchase');}
@@ -7845,7 +8560,7 @@ function t2(k){return t(k);} // 别名
 
 /* 页面路由补充（ap/opex 不在底部tab，用函数导航） */
 const _pages={dash:pgDash,sales:pgSales,inv:pgInv,proc:pgProc,bom:pgBom,report:pgReport,settings:pgSettings,ap:pgAp,opex:pgOpex,opexm:pgOpexM,hr:pgHR,attend:pgAttend,schedule:pgSchedule,leave:pgLeave,ck:pgCK,stock:pgStock,
-  purchase:pgPurchase,pricechg:pgPriceChg,variance:pgVariance,health:pgHealth,rank:pgRank,temp:pgTemp,menueng:pgMenuEng,expiry:pgExpiry,budget:pgBudget,stockled:pgStockLed,notif:pgNotif,grn:pgGRN,transfer:pgTransfer,waste2:pgWaste2,offer:pgOffer,monthend:pgMonthEnd,monthly:pgMonthly,ordersheet:pgOrderSheet,orderinv:pgOrderInv,opexlog:pgOpexLog};
+  purchase:pgPurchase,pricechg:pgPriceChg,variance:pgVariance,health:pgHealth,rank:pgRank,temp:pgTemp,menueng:pgMenuEng,expiry:pgExpiry,budget:pgBudget,stockled:pgStockLed,notif:pgNotif,grn:pgGRN,transfer:pgTransfer,waste2:pgWaste2,offer:pgOffer,staffmeal:pgStaffMeal,monthend:pgMonthEnd,monthly:pgMonthly,ordersheet:pgOrderSheet,orderinv:pgOrderInv,opexlog:pgOpexLog};
 /* 顶栏在窄手机上文字太多会自动换行、变高(实测 375px 宽的手机顶栏可以到 139px 高)；
    量出顶栏"现在真正的高度"写进 --topH 这个 CSS 变量，侧边菜单/遮罩层跟着它定位，
    永远从顶栏结束的地方开始，不会被拉高的顶栏盖住导致点不到。 */
@@ -8225,7 +8940,7 @@ async function tempEquipDel(id){const zh=LANG==="zh";const e=tempEquip().find(x=
    执行期间暂时跳过逐笔确认和逐笔保存，最后只保存一次（所以每一笔的库存还原、审计记录都和单个删除一模一样）。
    按钮没出现的卡片（没权限、已锁定）自然不能选。 */
 const BULK_ROLES=['owner','hrmanager','area','manager','storemgr'];
-const BULK_PAGES=['hr','waste2','offer','opexlog','grn','transfer','schedule','bom','monthly','expiry'];
+const BULK_PAGES=['hr','waste2','offer','staffmeal','opexlog','grn','transfer','schedule','bom','monthly','expiry'];
 let bulkOn=false,bulkPage='',bulkSel=new Set();
 function bulkAllowed(){const r=(typeof realRole==='function')?realRole():curRole;return BULK_ROLES.includes(r)&&BULK_ROLES.includes(curRole)&&!isAgg();}
 function bulkItems(){ // 每张可删除的卡片：{card,call}
@@ -8314,7 +9029,7 @@ function supBulkList(rows){ // rows:[{v,t,s}]
 // ---------- ① 进货单 / 退货补货 / 月末盘点 ----------
 function openGridBulk(mod){
   const zh=LANG==="zh";const sup=selSupplier;if(!sup)return;const cat=ensureGridCat(sup);const arr=d()[ledgerCfg(mod).arr]||[];
-  const months=[...new Set(arr.filter(r=>r.supplier===sup).map(r=>(r.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  const months=[...new Set(arr.filter(r=>r.supplier===sup).map(r=>(r.date||'').slice(0,7)).filter(monthOK))].sort().reverse();
   const def=(ledgerMonth&&ledgerMonth!=='all')?ledgerMonth:TODAY.slice(0,7);if(!months.includes(def))months.unshift(def);
   const S=gEsc(sup);const priceOK=mod==='grn';
   openForm(`<h3>${zh?'批量管理品项':'Bulk edit items'} <span class="x" onclick="closeM()">×</span></h3>
@@ -8520,7 +9235,7 @@ function ui2Tabs(){
   tb.style.display='';
   const zh=LANG==="zh",defs=[];
   const add=(icon,l1,l2,go,on,ok)=>{if(ok)defs.push({icon,label:zh?l1:l2,go,on});};
-  const subProc=['ordersheet','grn','waste2','offer','opexlog','pricechg'];
+  const subProc=['ordersheet','grn','waste2','offer','staffmeal','pricechg'];
   add('cart','采购','Procure',"nav('proc')",curPage==='proc'||subProc.includes(curPage),pageAllowed('proc'));
   add('inbox','进货','Goods-in',"goProcSub('purchase')",curPage==='purchase',pageAllowed('purchase'));
   add('box','库存','Stock',"nav('inv')",curPage==='inv',pageAllowed('inv'));
