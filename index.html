@@ -1073,7 +1073,7 @@ html.ui2[data-theme="cn"] .m>button.btn.block.brand{box-shadow:0 -14px 12px 4px 
 <div class="top">
   <div class="l"><button class="menu-btn" onclick="toggleSide()">☰</button><span class="brand-logo" role="button" tabindex="0" title="回主页 Home" onclick="goHome()" onkeydown="if(event.key==='Enter')goHome()" style="cursor:pointer;-webkit-tap-highlight-color:transparent;"><span class="bh-logo" style="width:34px;height:34px;border-radius:7px;" aria-label="牛室"></span></span><h1 id="appTitle">牛室炙烤牛排</h1><span id="topBranchTag" style="margin-left:8px;font-size:10px;padding:2px 6px;border-radius:6px;background:#F2B417;color:#12203A;font-weight:800;">-</span></div>
   <div class="r">
-    <button class="lang" id="aiBtn" onclick="openAi()" title="牛室小助手" style="font-weight:800;display:none;">AI</button>
+    <button class="lang" id="aiBtn" onclick="openAi()" title="牛牛小助手" style="font-weight:800;display:none;">AI</button>
     <button class="lang" id="installBtn" onclick="installApp()" title="安装为App Install">📲</button>
     <button class="lang" id="notifBtn" onclick="nav('notif')" title="通知中心 Notifications" style="display:none;position:relative;">📣<span id="notifCount" style="display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;line-height:16px;padding:0 3px;border-radius:9px;background:#d92d20;color:#fff;font-size:10px;font-weight:700;text-align:center;">0</span></button>
     <button class="lang" id="xferBellBtn" onclick="openXferInbox()" title="跨店调拨申请 Transfer requests" style="display:none;position:relative;">🔁<span id="xferBellCount" style="display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;line-height:16px;padding:0 3px;border-radius:9px;background:#d92d20;color:#fff;font-size:10px;font-weight:700;text-align:center;">0</span></button>
@@ -1557,7 +1557,7 @@ function statusOf(d){if(d<=14)return{t:"健康",e:"Fresh",c:"p-g"};if(d<=30)retu
 function stTxt(s){return LANG==="zh"?s.t:s.e;}
 
 /* ================= 数据种子 ================= */
-const BUILD="1202c";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
+const BUILD="1202d";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
 const SEED_VERSION="bh-master-2026-09-1";  // 版本变更→下次载入自动重置为最新主数据（仅本店云端）
 function seed(outletId){
   const isCK = outletId==="ck";
@@ -3421,9 +3421,9 @@ function itemVarianceRows(m){
    点右上角「AI」→ 问问题（例：上个月食材成本为什么变了？哪些东西涨价最多？今天先做什么？）。
    网页把「这间店目前的数据摘要」（只含汇总数字；不含员工资料/邮箱/薪资）+ 问题送给 Edge Function ask-ai，由 Claude 只根据摘要回答。
    执行董事/运营经理还会带上「各分店对比」。摘要在 aiContext() 里组出来，限制长度。 */
-const AI_ROLES=['owner','hrmanager','area','manager','storemgr','ckmanager'];  // 牛室小助手：经理（含店长、中央经理）以上才能用
+const AI_ROLES=['owner','hrmanager','area','manager','storemgr','ckmanager'];  // 牛牛小助手：经理（含店长、中央经理）以上才能用
 function aiAllowed(){return !!AI_FN_URL&&AI_ROLES.indexOf(curRole)>=0&&(!curUser||AI_ROLES.indexOf(curUser.role)>=0);}
-const AI_FN_URL="";   // 牛室：AI 小助手还没在牛室 Supabase 部署（要 API Key），留空 = 隐藏。开通时改回 SUPABASE_URL+"/functions/v1/ask-ai"
+const AI_FN_URL=SUPABASE_URL?(SUPABASE_URL+"/functions/v1/ask-ai"):"";
 let _aiMsgs=[],_aiBusy=false;
 function aiMonthLine(m){
   const v=varianceFor(m),pnl=monthlyPnL(m);const net=pnl.rev/1.06;const pc=x=>(x!=null&&net>0)?(x/net*100).toFixed(1)+'%':'—';
@@ -3491,7 +3491,7 @@ function aiContext(){
   return ((_aiExtra?_aiExtra+'\n\n':'')+L.join('\n')).slice(0,36000);
 }
 
-// ===== 牛室小助手浮动圆球（类似 iPhone 辅助触控）=====
+// ===== 牛牛小助手浮动圆球（类似 iPhone 辅助触控）=====
 // 点一下＝打开小助手；按住 0.7 秒＝弹出「打开 / 退出」；拖动＝换位置（放开自动吸到左/右边）；退出＝圆球消失，下次打开小助手（顶部 AI 按钮 / ⋯ 菜单 / 运营健康页）才会重新出现。
 (function(){
   const LS='erpAiBall',LP='erpAiBallPos',SZ=54;
@@ -3506,7 +3506,7 @@ function aiContext(){
     setXY(p.s==='l'?6:W-SZ-6,y);}
   function closeMenu(){menu.style.display='none';el.classList.remove('hold');}
   function openMenu(){const r=el.getBoundingClientRect(),zh=LANG==="zh";
-    menu.innerHTML=`<button data-a="open">${zh?'打开牛室小助手':'Open assistant'}</button><button data-a="exit" class="dn">${zh?'退出':'Dismiss'}</button>`;
+    menu.innerHTML=`<button data-a="open">${zh?'打开牛牛小助手':'Open assistant'}</button><button data-a="exit" class="dn">${zh?'退出':'Dismiss'}</button>`;
     menu.style.display='block';const mw=menu.offsetWidth,mh=menu.offsetHeight;
     let l=r.left<innerWidth/2?r.right+8:r.left-mw-8;l=Math.max(6,Math.min(innerWidth-mw-6,l));
     let t=Math.max(60,Math.min(innerHeight-mh-90,r.top));menu.style.left=l+'px';menu.style.top=t+'px';}
@@ -3522,7 +3522,7 @@ function aiContext(){
   window.aiBallOn=function(){ss(LS,'on');sync();};
   window.aiBallSync=sync;
   function init(){
-    el=document.createElement('div');el.id='aiBall';el.innerHTML='<i class="glow"></i><div class="orb"><i class="ring"></i><i class="core"><b></b><b></b></i><span class="t">AI</span><svg class="v v-cn" viewBox="0 0 56 62"><defs><radialGradient id="lnB" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#ff5a3c"/><stop offset="1" stop-color="#b3120f"/></radialGradient><radialGradient id="lnL"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#ffb300" stop-opacity="0"/></radialGradient></defs><path d="M28 0v6" stroke="#d9a520" stroke-width="2"/><rect x="19" y="5" width="18" height="5" rx="1.5" fill="#e8b830"/><ellipse cx="28" cy="31" rx="24" ry="21" fill="url(#lnB)"/><ellipse class="lit" cx="28" cy="31" rx="17" ry="15" fill="url(#lnL)"/><path d="M28 10v42M17 12c-7 11-7 28 0 38M39 12c7 11 7 28 0 38" stroke="#7d0a08" stroke-opacity=".55" stroke-width="1.2" fill="none"/><rect x="19" y="50" width="18" height="5" rx="1.5" fill="#e8b830"/><path d="M28 55v5M24 55l-1 6M32 55l1 6" stroke="#e8b830" stroke-width="1.6" stroke-linecap="round"/><g class="plq"><rect x="14.5" y="23.5" width="27" height="15" rx="3.2" fill="#ffd45a" stroke="#fff3b0" stroke-width=".8"/><rect x="16.3" y="25.3" width="23.4" height="11.4" rx="2" fill="#a80d0a" stroke="#7a0605" stroke-width=".6"/><text x="28" y="34.6" text-anchor="middle" font-family="Noto Serif SC,Songti SC,STSong,serif" font-weight="900" font-size="11.5" letter-spacing=".5" fill="#ffe27a">牛室</text></g></svg><svg class="v v-mech" viewBox="8 22 569 548"><defs><linearGradient id="mhN" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="550"><stop offset="0" stop-color="#18f0ff"/><stop offset=".5" stop-color="#6f5cff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient><mask id="mkC" maskUnits="userSpaceOnUse" x="0" y="0" width="585" height="585"><rect width="585" height="585" fill="#fff"/><path d="M237 90H348L292.5 136z" fill="#000"/></mask><mask id="mkL" maskUnits="userSpaceOnUse" x="0" y="0" width="585" height="585"><rect width="585" height="585" fill="#fff"/><path d="M86 124 206 190M94 170 198 232" stroke="#000" stroke-width="8" stroke-linecap="round" fill="none"/></mask><mask id="mkR" maskUnits="userSpaceOnUse" x="0" y="0" width="585" height="585"><rect width="585" height="585" fill="#fff"/><path d="M499 124 379 190M491 170 387 232" stroke="#000" stroke-width="8" stroke-linecap="round" fill="none"/></mask><path id="mhW" d="M22 52 118 50 124 104 226 174V266L76 246z"/><g id="mhC"><path d="M82 258 178 272V284L136 290 178 316V516L82 420z"/><path d="M186 332 246 303V440L224 520 186 516z"/></g></defs><g fill="url(#mhN)"><path class="f f-crest" mask="url(#mkC)" d="M130 52Q292 2 455 52L451 104 292 205 134 104z"/><g class="f f-wl" mask="url(#mkL)"><use href="#mhW"/></g><g class="f f-wr" mask="url(#mkR)"><use href="#mhW" transform="translate(585 0) scale(-1 1)"/></g><g class="f f-cl"><use href="#mhC"/></g><g class="f f-cr"><use href="#mhC" transform="translate(585 0) scale(-1 1)"/></g><path class="f f-bar" d="M238 184H347V262L330 298V418H255V298L238 262z"/><path class="f f-chin" d="M250 490H335L355 545H230z"/></g></svg><i class="hole"></i></div>';el.setAttribute('role','button');el.setAttribute('aria-label','牛室小助手');
+    el=document.createElement('div');el.id='aiBall';el.innerHTML='<i class="glow"></i><div class="orb"><i class="ring"></i><i class="core"><b></b><b></b></i><span class="t">AI</span><svg class="v v-cn" viewBox="0 0 56 62"><defs><radialGradient id="lnB" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#ff5a3c"/><stop offset="1" stop-color="#b3120f"/></radialGradient><radialGradient id="lnL"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#ffb300" stop-opacity="0"/></radialGradient></defs><path d="M28 0v6" stroke="#d9a520" stroke-width="2"/><rect x="19" y="5" width="18" height="5" rx="1.5" fill="#e8b830"/><ellipse cx="28" cy="31" rx="24" ry="21" fill="url(#lnB)"/><ellipse class="lit" cx="28" cy="31" rx="17" ry="15" fill="url(#lnL)"/><path d="M28 10v42M17 12c-7 11-7 28 0 38M39 12c7 11 7 28 0 38" stroke="#7d0a08" stroke-opacity=".55" stroke-width="1.2" fill="none"/><rect x="19" y="50" width="18" height="5" rx="1.5" fill="#e8b830"/><path d="M28 55v5M24 55l-1 6M32 55l1 6" stroke="#e8b830" stroke-width="1.6" stroke-linecap="round"/><g class="plq"><rect x="14.5" y="23.5" width="27" height="15" rx="3.2" fill="#ffd45a" stroke="#fff3b0" stroke-width=".8"/><rect x="16.3" y="25.3" width="23.4" height="11.4" rx="2" fill="#a80d0a" stroke="#7a0605" stroke-width=".6"/><text x="28" y="34.6" text-anchor="middle" font-family="Noto Serif SC,Songti SC,STSong,serif" font-weight="900" font-size="11.5" letter-spacing=".5" fill="#ffe27a">牛室</text></g></svg><svg class="v v-mech" viewBox="8 22 569 548"><defs><linearGradient id="mhN" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="550"><stop offset="0" stop-color="#18f0ff"/><stop offset=".5" stop-color="#6f5cff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient><mask id="mkC" maskUnits="userSpaceOnUse" x="0" y="0" width="585" height="585"><rect width="585" height="585" fill="#fff"/><path d="M237 90H348L292.5 136z" fill="#000"/></mask><mask id="mkL" maskUnits="userSpaceOnUse" x="0" y="0" width="585" height="585"><rect width="585" height="585" fill="#fff"/><path d="M86 124 206 190M94 170 198 232" stroke="#000" stroke-width="8" stroke-linecap="round" fill="none"/></mask><mask id="mkR" maskUnits="userSpaceOnUse" x="0" y="0" width="585" height="585"><rect width="585" height="585" fill="#fff"/><path d="M499 124 379 190M491 170 387 232" stroke="#000" stroke-width="8" stroke-linecap="round" fill="none"/></mask><path id="mhW" d="M22 52 118 50 124 104 226 174V266L76 246z"/><g id="mhC"><path d="M82 258 178 272V284L136 290 178 316V516L82 420z"/><path d="M186 332 246 303V440L224 520 186 516z"/></g></defs><g fill="url(#mhN)"><path class="f f-crest" mask="url(#mkC)" d="M130 52Q292 2 455 52L451 104 292 205 134 104z"/><g class="f f-wl" mask="url(#mkL)"><use href="#mhW"/></g><g class="f f-wr" mask="url(#mkR)"><use href="#mhW" transform="translate(585 0) scale(-1 1)"/></g><g class="f f-cl"><use href="#mhC"/></g><g class="f f-cr"><use href="#mhC" transform="translate(585 0) scale(-1 1)"/></g><path class="f f-bar" d="M238 184H347V262L330 298V418H255V298L238 262z"/><path class="f f-chin" d="M250 490H335L355 545H230z"/></g></svg><i class="hole"></i></div>';el.setAttribute('role','button');el.setAttribute('aria-label','牛牛小助手');
     menu=document.createElement('div');menu.id='aiBallMenu';document.body.appendChild(el);document.body.appendChild(menu);place();
     el.addEventListener('contextmenu',e=>e.preventDefault());
     let raf=0,tx=0,ty=0;
@@ -3553,7 +3553,7 @@ function aiFmt(t){
 function aiRender(){
   const box=document.getElementById('aiBox');if(!box)return;const zh=LANG==="zh";
   const chips=_aiMsgs.length?'':`<div class="mini" style="margin-bottom:8px;">${zh?'试试这样问：':'Try:'}</div><div style="display:flex;flex-wrap:wrap;gap:8px;">${(zh?['上个月食材成本为什么变了？','哪些东西涨价最多？','哪些库存有问题，该订什么货？','今天最该先做哪三件事？','报废最多的是什么？','各分店比一比，哪间成本最高？']:['Why did food cost move?','Biggest price rises?']).map(q=>`<button class="btn sm ghost" onclick="aiAsk(this.textContent)">${q}</button>`).join('')}</div>`;
-  box.innerHTML=chips+_aiMsgs.map(m=>m.role==='user'?`<div class="ai-u">${oEsc(m.content)}</div>`:`<div class="ai-a">${aiFmt(m.content)}</div>`).join('')+(_aiBusy?`<div class="ai-a mini">${zh?'牛室小助手正在看你的数据…（约 5–15 秒）':'Thinking…'}</div>`:'');
+  box.innerHTML=chips+_aiMsgs.map(m=>m.role==='user'?`<div class="ai-u">${oEsc(m.content)}</div>`:`<div class="ai-a">${aiFmt(m.content)}</div>`).join('')+(_aiBusy?`<div class="ai-a mini">${zh?'牛牛小助手正在看你的数据…（约 5–15 秒）':'Thinking…'}</div>`:'');
   box.scrollTop=box.scrollHeight;
 }
 let _aiQuota=null;
@@ -3564,8 +3564,8 @@ async function aiQuotaLoad(){try{let token=SUPABASE_ANON_KEY;try{const {data}=aw
   const r=await fetch(AI_FN_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':SUPABASE_ANON_KEY},body:JSON.stringify({quota:true})});
   const j=await r.json();if(j&&j.quota){_aiQuota=j.quota;aiQuotaShow();}}catch(e){}}
 function openAi(){
-  const zh=LANG==="zh";if(!aiAllowed())return alert(zh?'牛室小助手只开放给经理以上的账号':'Managers and above only');if(window.aiBallOn)aiBallOn();if(!AUTH()||!AI_FN_URL)return alert(zh?'AI 助手需要登录云端账号后才能用':'Sign in to use AI');
-  openForm(`<h3>${zh?'牛室小助手':'Beef House Assistant'} <span class="x" onclick="closeM()">×</span></h3>
+  const zh=LANG==="zh";if(!aiAllowed())return alert(zh?'牛牛小助手只开放给经理以上的账号':'Managers and above only');if(window.aiBallOn)aiBallOn();if(!AUTH()||!AI_FN_URL)return alert(zh?'AI 助手需要登录云端账号后才能用':'Sign in to use AI');
+  openForm(`<h3>${zh?'牛牛小助手':'Beef House Assistant'} <span class="x" onclick="closeM()">×</span></h3>
     <div class="mini" style="margin-bottom:8px;">${zh?'AI 只会看到这间店的汇总数字（不含员工资料、邮箱、薪资）。回答仅供参考，重要的请对照原数据。':''}</div>
     <div id="aiQuota">${aiQuotaHTML()}</div><div id="aiBox" class="ai-box"></div>
     <div class="odfoot"><div style="display:flex;gap:8px;align-items:flex-end;"><textarea id="aiQ" rows="2" maxlength="500" placeholder="${zh?'问点什么…例如：上个月食材成本为什么变了？':'Ask…'}" style="flex:1;" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiAsk();}"></textarea><div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="mini" style="white-space:nowrap;">0.02USD/次</span><button class="btn brand" onclick="aiAsk()">${zh?'发送':'Send'}</button></div></div>
@@ -3579,12 +3579,12 @@ function helpKey(){
   if(p==='inv'&&typeof invSupplier!=='undefined'&&invSupplier)return 'inv:sup';
   return PAGE_HELP[p]?p:'';
 }
-// 每页的「说明」：平时折叠，按一下才展开，白话讲这页做什么；还是看不懂可以直接问牛室小助手
+// 每页的「说明」：平时折叠，按一下才展开，白话讲这页做什么；还是看不懂可以直接问牛牛小助手
 function helpBody(key){
   const H=PAGE_HELP[key];if(!H)return '';
   const lines=H.s.split('\n');
   let h=`<div class="hp-line">${oEsc(lines[0])}</div>`+lines.slice(1).map(l=>`<div class="hp-line">• ${oEsc(l)}</div>`).join('');
-  h+=`<div class="hp-ask">${(aiAllowed()&&AUTH()&&AI_FN_URL)?`<button class="btn ghost sm" onclick="aiAskHelp('${key}')">还是看不懂？问牛室小助手</button>`:`<span class="mini">还是看不懂？请问你的店长或运营经理。</span>`}</div>`;
+  h+=`<div class="hp-ask">${(aiAllowed()&&AUTH()&&AI_FN_URL)?`<button class="btn ghost sm" onclick="aiAskHelp('${key}')">还是看不懂？问牛牛小助手</button>`:`<span class="mini">还是看不懂？请问你的店长或运营经理。</span>`}</div>`;
   return h;
 }
 PAGE_HELP.temp={t:"温度检查",s:"冷藏柜、冷冻柜每天检查 4 次：10am、2pm、5pm、9pm，把温度登记在这里。\n点上面的时间，逐台填温度，按保存。不用一次填完，没填的回来再填。\n标准：冷藏柜 0–5°C，冷冻柜 −18°C 或更低。超出范围一定要写处理方法才能保存。\n页面最上面会显示今天已完成几次。「记录表」就是纸本那种表格，每次看 5 天。\n超标，或者该做的检查过了时间还没做，会出现在「运营健康 → 通知中心」。\n店长、厨师长可以按「设置设备」增减这间店的冷柜。"};

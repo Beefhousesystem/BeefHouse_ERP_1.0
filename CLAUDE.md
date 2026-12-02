@@ -21,7 +21,7 @@
   - `OUTLETS`（只有中央厨房 `ck` + Setapak 店 `b1`）、`SUPPLIER_CATALOG`、`MENU_ITEMS`、`seed()`（`SUPPLIER_META` 清空；`DISH_CATALOG`/`MENU_PRICES` 两边本来一样，脚本会核对）
   - 页头/登录页 logo（`.bh-logo`）、店名文字（明记 → 牛室炙烤牛排 / Beef House）
   - **岗位代号**：明记 `hrmgr`→牛室 `hrmanager`、`outletmgr`→`manager`（店面经理）、`ckmgr`→`ckmanager`；明记的 `manager`（店长）在牛室叫 **`storemgr`**（牛室以前没有店长）。岗位名称照明记：老板改叫「执行董事」、区域副经理改叫「运营经理」（`area`，**不含中央厨房**）。
-  - AI 小助手 `AI_FN_URL` 留空 = 功能隐藏（拍照识别 `invoice-ocr` 2026-12-02 已开通，见文末；牛室 Supabase 还没部署 ask-ai，要 API Key 和费用；业主要开时改回函数网址并部署 `supabase/functions/ask-ai`、`invoice-ocr`，见 `AI_ASSISTANT_SETUP.md`/`INVOICE_OCR_SETUP.md`）。
+  - AI 小助手 `ask-ai` 和拍照识别 `invoice-ocr` 2026-12-02 都已在牛室 Supabase 部署并开通（同一把 `ANTHROPIC_API_KEY`），网页保持明记原样；小助手名字叫「牛牛小助手」（脚本把「明记小助手」换成它，`i18n.js` 同步换）。设置见 `AI_ASSISTANT_SETUP.md`/`INVOICE_OCR_SETUP.md`。
   - 牛室专属补丁：① 员工档案登录邮箱兼容（牛室旧档案存在 `loginEmail`，明记用 `email`，载入时补上）；② **薪资记录格式转换**（牛室旧版 `erpv2:payroll:<店>` 整份就是 `payrollRuns`，明记是 `{v,staff,payrollRuns}`；不转换会被当成空的覆盖掉——转换前先原样备份到 `erpv2:payroll:bak:bhv1:<店>`）；③ **系统最高权限账号保护** `supremeGuard()`（`yxchong3@gmail.com` 只有本人能改、谁都删不了；执行董事账号只有执行董事能动）。
   - 脚本每处替换都要求「刚好找到 N 处」，明记改了结构就会停下报错——看明记改了什么再调脚本，**不能硬推**。用现在的 `index.html` 当来源再跑一次，结果完全一样（已验证）。
 - **`SEED_VERSION` 两边必须一样（`bh-master-2026-09-1`）**：不一样的话载入时会把整间店重置成种子数据。脚本会检查。
@@ -29,7 +29,7 @@
 - 新增的（明记有的）：效期管理、温度检查、批量操作、跨店调拨申请制（`erpv2:req:*`）、中央订货表独立 key（`erpv2:ckorder`）、越南文/缅甸文（`i18n.js`）、一天四次打卡、各分店排行、通知中心、菜单工程等，详见明记仓库 CLAUDE.md。
 
 ### 版本 / 部署
-- **当前版本 `BUILD="1202c"`**（同步到明记 `1111mk223`，commit `1e704f3`，2026-12-02），`sw.js` 的 `SW_VERSION` 同步（脚本会一起改）。以后格式照旧 `MMDD` + 字母。
+- **当前版本 `BUILD="1202d"`**（同步到明记 `1111mk223`，commit `1e704f3`，2026-12-02），`sw.js` 的 `SW_VERSION` 同步（脚本会一起改）。以后格式照旧 `MMDD` + 字母。
 - GitHub Pages，**直接推 `main` 就上线**。牛室网址业主推测是 `https://beefhousesystem.github.io/BeefHouse_ERP_1.0/`，**还没确认**（推送函数的 `ALLOWED_ORIGINS` 和 `notify-update.yml` 都用这个）。
 - 流程：同步/改脚本 → 语法检查（`node --check sw.js i18n.js` + 抽出 `<script>` 跑 `new Function`）→ Playwright 测（每个岗位每一页都打开一次，桌面 1400×900 + 手机 393×852）→ 中文提交 → 推 `main` → 本文件按日期追加一条。
 
@@ -954,3 +954,9 @@ where tgrelid='auth.users'::regclass and not t.tgisinternal;
 - 同步脚本不再把 `INV_OCR_URL` 留空，网页保持明记原样；`AI_FN_URL`（ask-ai 小助手）仍关闭。
 - 函数只认 `https://beefhousesystem.github.io` 来的请求；牛室真实网址若不同要改函数里的 `ALLOWED_ORIGIN`。
 - 换 key：Anthropic 建新 key → Supabase Secrets 改 `ANTHROPIC_API_KEY` 的值，函数不用重新部署。
+
+### 追加：开通「牛牛小助手」（2026-12-02，BUILD 1202d）
+- 业主部署了 `ask-ai`（Verify JWT 关，`?health=1` 回 `ok:true`），用的是拍照识别同一把 key。同步脚本不再把 `AI_FN_URL` 留空；品牌替换新增 `明记小助手→牛牛小助手`（`index.html` 10 处、`i18n.js` 3 处，必须同步换，否则越南文/缅甸文词条对不上中文）。英文名仍是 Beef House Assistant。
+- 谁能用（明记原规则）：执行董事、人事经理、运营经理、店面经理、店长、中央经理；厨师长、员工、中央员工看不到。测过 9 岗位 `aiAllowed()` 结果符合。
+- 小助手只看本店汇总数字，不含员工资料/薪资/邮箱；每问一次约 RM0.05–0.15，每人每分钟最多 10 次。
+- 函数同样只认 `https://beefhousesystem.github.io` 来的请求。

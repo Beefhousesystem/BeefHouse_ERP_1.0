@@ -118,9 +118,7 @@ s = re.sub(r'const SUPABASE_ANON_KEY = "[^"]+"', 'const SUPABASE_ANON_KEY = "sb_
 s = re.sub(r'const VAPID_PUBLIC = "[^"]+"', 'const VAPID_PUBLIC = "BA0zbNjrZ3ifUdLungX8DYv4VHAiftBV2IxO003bKw07HYH4X3CQ00FN7yGpxSjhfKqIDCS5XiGmEFfZA-_BgXM"', s)
 must('kmcdokwiyetlmsrdlgqw' not in s and 'HVJ_hcFmSDU' not in s, '还有明记的 Supabase 设定')
 
-# AI 小助手 / 拍照识别：要另外在牛室 Supabase 部署函数并设 API Key，先关掉（网址留空 = 功能隐藏）
-s = sub1(s, 'const AI_FN_URL=SUPABASE_URL?(SUPABASE_URL+"/functions/v1/ask-ai"):"";',
-         'const AI_FN_URL="";   // 牛室：AI 小助手还没在牛室 Supabase 部署（要 API Key），留空 = 隐藏。开通时改回 SUPABASE_URL+"/functions/v1/ask-ai"')
+# AI 小助手 ask-ai：2026-12-02 业主已在牛室 Supabase 部署（health ok），网页保持明记原样，只把名字改成「牛牛小助手」（见下面品牌替换）。
 # 拍照识别 invoice-ocr：2026-12-02 业主已在牛室 Supabase 部署（ANTHROPIC_API_KEY 在 Secrets），网页保持明记原样（不再关掉）。
 s = sub1(s, 'function aiAllowed(){return AI_ROLES', 'function aiAllowed(){return !!AI_FN_URL&&AI_ROLES')
 
@@ -139,6 +137,7 @@ for old, new in [('明记家乡小食店 · Meng Kee', '牛室炙烤牛排 · Be
                  ('Meng Kee Assistant', 'Beef House Assistant'),
                  ('Meng Kee', 'Beef House'),
                  ('明记ERP_', '牛室ERP_'),
+                 ('明记小助手', '牛牛小助手'),   # 业主 2026-12-02 指定小助手叫「牛牛小助手」
                  ('明记', '牛室')]:
     s = s.replace(old, new)
 
@@ -215,7 +214,7 @@ open(f'{BH}/sw.js', 'w', encoding='utf-8').write(sw)
 
 # ---------- i18n.js（越南文/缅甸文词典，词条要跟 index.html 的中文一致）----------
 i18 = open(f'{MK}/i18n.js', encoding='utf-8').read()
-for old, new in [('明记家乡小食店', '牛室炙烤牛排'), ('Meng Kee', 'Beef House'), ('明记', '牛室')]:
+for old, new in [('明记家乡小食店', '牛室炙烤牛排'), ('Meng Kee', 'Beef House'), ('明记小助手', '牛牛小助手'), ('明记', '牛室')]:
     i18 = i18.replace(old, new)
 open(f'{BH}/i18n.js', 'w', encoding='utf-8').write(i18)
 
