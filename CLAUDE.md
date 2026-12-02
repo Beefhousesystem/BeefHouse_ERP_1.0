@@ -967,3 +967,9 @@ where tgrelid='auth.users'::regclass and not t.tgisinternal;
 - **mk224/225 开销品是 OpEx 不是 COGS（从 2026-12 起）**：进货单里命中 `OPEX_SUPPLIERS`（明记的两家供应商名，牛室没有同名，所以整家不会被排除）或品名命中 `OPEX_ITEM_RE`（煤气/洗碗水/清洁用品/卷纸/厕纸…）的品项，不算进「本月进货」和月末库存值，自动进运营开销「耗材」组。**牛室只有 1 个品项会命中：「洗碗水 Dishwash (10l)」→ 12 月起算耗材**；牛室「(洗洁精纸巾) Detergent & Tissue」其他品项（洗手液 HAND SOAP、MULTIPURPOSE CLEANER 等）和「(包装) Packaging」不命中，照旧算进货。要不要把整家洗洁精纸巾供应商都当开销品，要业主决定（决定后在脚本加 `OPEX_SUPPLIERS`）。11 月及以前不变。
 - mk226 拍照识别对不上品项时可「＋添加新品项」或选「其他（杂项）」。
 - 测试：语法检查；9 岗位 × 每页 × 桌面/手机 246 页无报错；残留明记字串 0。
+
+### 追加：牛室开销品规则（2026-12-02，BUILD 1202f）
+- 业主批准「整家算开销，只有 napkin tissue 算 COGS」：同步脚本把「(洗洁精纸巾) Detergent & Tissue」「(包装) Packaging」加进 `OPEX_SUPPLIERS`，并加 `OPEX_COGS_ITEM_RE=/tissue/i`（品名含 tissue 的一律仍算 COGS，目前就是「POP UP TISSUE」「NEW SOFT TISSUE 2PLY」）。
+- 12 月起生效（明记 `OPEX_PUR_FROM='2026-12'`，11 月及以前不动）：这两家其余品项（洗碗水、洗手液、清洁剂、垃圾袋、卷袋、保鲜膜 HOUSE WRAP、酒精、毛巾、MULTI FOLD DIPENSER 等）不算进「本月进货」和月末库存值，自动进运营开销「耗材」组（都归在「洗碗水·清洁用品」一格；只有名字含 gas/煤气 的归煤气、含卷纸的归卷纸）。
+- ⚠️ 「NEW SOFT TISSUE 2PLY」我当餐巾纸算 COGS；如果其实是厕纸，要告诉我改成开销。
+- 月末盘点里这两家的品项库存值同样不算（12 月起）。
