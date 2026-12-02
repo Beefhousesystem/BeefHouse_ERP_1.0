@@ -29,7 +29,7 @@
 - 新增的（明记有的）：效期管理、温度检查、批量操作、跨店调拨申请制（`erpv2:req:*`）、中央订货表独立 key（`erpv2:ckorder`）、越南文/缅甸文（`i18n.js`）、一天四次打卡、各分店排行、通知中心、菜单工程等，详见明记仓库 CLAUDE.md。
 
 ### 版本 / 部署
-- **当前版本 `BUILD="1202a"`**（同步到明记 `1111mk223`，commit `1e704f3`，2026-12-02），`sw.js` 的 `SW_VERSION` 同步（脚本会一起改）。以后格式照旧 `MMDD` + 字母。
+- **当前版本 `BUILD="1202b"`**（同步到明记 `1111mk223`，commit `1e704f3`，2026-12-02），`sw.js` 的 `SW_VERSION` 同步（脚本会一起改）。以后格式照旧 `MMDD` + 字母。
 - GitHub Pages，**直接推 `main` 就上线**。牛室网址业主推测是 `https://beefhousesystem.github.io/BeefHouse_ERP_1.0/`，**还没确认**（推送函数的 `ALLOWED_ORIGINS` 和 `notify-update.yml` 都用这个）。
 - 流程：同步/改脚本 → 语法检查（`node --check sw.js i18n.js` + 抽出 `<script>` 跑 `new Function`）→ Playwright 测（每个岗位每一页都打开一次，桌面 1400×900 + 手机 393×852）→ 中文提交 → 推 `main` → 本文件按日期追加一条。
 
@@ -943,3 +943,8 @@ where tgrelid='auth.users'::regclass and not t.tgisinternal;
   - 以后明记再加「只给 OKR/PAPA 店」的一次性修补，同步前先 grep `outlets:['b1']`、`oid==='b1'`、`_xxx1` 旗标，照上面办法关掉。
 - 测试：语法检查；9 岗位 × 每页 × 桌面/手机共 246 页无报错；本机载入牛室 b1：菜品 21 道（没被加 POS 菜）、没有 Paperall、`_posDish1`/`_catAdd1` 都没设。再跑一遍脚本，输出完全一样。
 - 没动 SQL：`bh-store-lock.sql` 没变。
+
+### 追加：有效期默认保质天数（2026-12-02，BUILD 1202b）
+- 业主要求「帮我设置 default（可以编辑的）」：牛室 12 家默认 0 的供应商，同步脚本新增一段（要求刚好 1 处）把规则插在 `SHELF_RULES` 最前面：自助吧台 30、物料 180、双龙海鲜 30、和丰 180、广味香 180、披萨 30、面包 3、地瓜球 30、冰淇淋 90、果汁 14、可乐机 90；包装、洗洁精纸巾仍是 0（不是食物）。
+- 只影响之后的进货自动生成的批次；业主在「(有效期)管理」按供应商/品项改的天数优先（`d().shelfDays`），所以随时可编辑。数字是我按食品类型估的，业主可改。
+- keep-alive 第 20 次运行是在旧提交 `90e097c` 上按「Re-run all jobs」，看不到新增的 Confirm email 步骤是否通过；要在 Actions 页面从 main 重新「Run workflow」才是新版本。

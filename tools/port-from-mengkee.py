@@ -103,6 +103,12 @@ s = sub1(s, "if(oid!=='ck'){if(applyPosDishes1(data))ch=true;", "if(false){if(ap
 s = sub1(s, "const CATALOG_ADD1={outlets:['b1'],", "const CATALOG_ADD1={outlets:[],")                         # OKR 业主清单的供应商/品项不加
 s = sub1(s, "function dishSortAll(list){", "function dishSortAll(list){if(true)return false;")             # 菜品按鱼/啦啦/苏东排序是明记的菜；牛室不动顺序
 # 菜品合并(dishMergeRun)要 _posDish1 才会跑，上面关掉后自然不跑，不用再改
+# 有效期默认保质天数：明记的规则只认明记的供应商名字，牛室另有 12 家默认 0（不追踪）。业主 2026-12-02 要求设好默认值（之后可在「(有效期)管理」按供应商/品项改，改了的优先）。
+# 放在 SHELF_RULES 最前面；包装/洗洁精纸巾不是食物，仍是 0。
+s = sub1(s, "const SHELF_RULES=[   // [供应商名字的关键字, 默认天数]，从上往下第一个对上的算\n",
+         "const SHELF_RULES=[   // [供应商名字的关键字, 默认天数]，从上往下第一个对上的算\n"
+         "  [/STANDARD FOOD|自助吧台/i,30],[/HNJ|物料/i,180],[/DRAGON TASTE|双龙/i,30],[/VO FON|和丰/i,180],[/SLL SEASONING|广味香/i,180],\n"
+         "  [/BAB FOODS|披萨/i,30],[/FUJI|面包/i,3],[/GRAND MELTIQUE|地瓜球/i,30],[/CHONG BROTHERS|冰淇淋/i,90],[/BEST MARKETING|果汁/i,14],[/SAN LIAN|可乐机/i,90],\n")
 # 月份下限：明记 2026-11 起；牛室从 2026-09 开业，旧月份不能被藏起来
 s = sub1(s, "const MONTH_FLOOR='2026-11';", "const MONTH_FLOOR='2026-09';")
 

@@ -1557,7 +1557,7 @@ function statusOf(d){if(d<=14)return{t:"健康",e:"Fresh",c:"p-g"};if(d<=30)retu
 function stTxt(s){return LANG==="zh"?s.t:s.e;}
 
 /* ================= 数据种子 ================= */
-const BUILD="1202a";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
+const BUILD="1202b";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
 const SEED_VERSION="bh-master-2026-09-1";  // 版本变更→下次载入自动重置为最新主数据（仅本店云端）
 function seed(outletId){
   const isCK = outletId==="ck";
@@ -8586,6 +8586,8 @@ if(typeof window!=='undefined'){
    · 补录过去日期的进货：到期日已经过了就不建批次（不然一补录就一堆「已过期」）。
    · id 保持数字；用 pid（供应商|品项|日期）去重（两部手机同时建了同一笔，只留一条）。 */
 const SHELF_RULES=[   // [供应商名字的关键字, 默认天数]，从上往下第一个对上的算
+  [/STANDARD FOOD|自助吧台/i,30],[/HNJ|物料/i,180],[/DRAGON TASTE|双龙/i,30],[/VO FON|和丰/i,180],[/SLL SEASONING|广味香/i,180],
+  [/BAB FOODS|披萨/i,30],[/FUJI|面包/i,3],[/GRAND MELTIQUE|地瓜球/i,30],[/CHONG BROTHERS|冰淇淋/i,90],[/BEST MARKETING|果汁/i,14],[/SAN LIAN|可乐机/i,90],
   [/洗洁精|纸巾|煤气|包装|Packaging|Detergent|Tissue/i,0],
   [/啤酒|MHML/i,180],
   [/茶|Tea/i,180],
