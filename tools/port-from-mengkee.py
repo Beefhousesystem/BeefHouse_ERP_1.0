@@ -121,11 +121,8 @@ must('kmcdokwiyetlmsrdlgqw' not in s and 'HVJ_hcFmSDU' not in s, '还有明记�
 # AI 小助手 / 拍照识别：要另外在牛室 Supabase 部署函数并设 API Key，先关掉（网址留空 = 功能隐藏）
 s = sub1(s, 'const AI_FN_URL=SUPABASE_URL?(SUPABASE_URL+"/functions/v1/ask-ai"):"";',
          'const AI_FN_URL="";   // 牛室：AI 小助手还没在牛室 Supabase 部署（要 API Key），留空 = 隐藏。开通时改回 SUPABASE_URL+"/functions/v1/ask-ai"')
-s = sub1(s, 'const INV_OCR_URL=SUPABASE_URL?(SUPABASE_URL+"/functions/v1/invoice-ocr"):"";',
-         'const INV_OCR_URL="";   // 牛室：拍照识别还没在牛室 Supabase 部署（要 API Key），留空 = 隐藏。开通时改回 SUPABASE_URL+"/functions/v1/invoice-ocr"')
+# 拍照识别 invoice-ocr：2026-12-02 业主已在牛室 Supabase 部署（ANTHROPIC_API_KEY 在 Secrets），网页保持明记原样（不再关掉）。
 s = sub1(s, 'function aiAllowed(){return AI_ROLES', 'function aiAllowed(){return !!AI_FN_URL&&AI_ROLES')
-s = sub1(s, 'if(!AUTH()||!INV_OCR_URL)return alert(zh?"拍照识别需要登录云端账号后才能用":"Sign in to use invoice scan");',
-         'if(!INV_OCR_URL)return alert(zh?"拍照识别还没开通（需要先在 Supabase 部署识别功能）":"Invoice scan is not enabled yet");if(!AUTH())return alert(zh?"拍照识别需要登录云端账号后才能用":"Sign in to use invoice scan");')
 
 # ---------- 4. 招牌 / logo ----------
 bh_logo_css = next(l for l in bh.split('\n') if l.strip().startswith('.bh-logo{display:inline-block;background-image'))

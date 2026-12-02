@@ -1557,7 +1557,7 @@ function statusOf(d){if(d<=14)return{t:"健康",e:"Fresh",c:"p-g"};if(d<=30)retu
 function stTxt(s){return LANG==="zh"?s.t:s.e;}
 
 /* ================= 数据种子 ================= */
-const BUILD="1202b";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
+const BUILD="1202c";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
 const SEED_VERSION="bh-master-2026-09-1";  // 版本变更→下次载入自动重置为最新主数据（仅本店云端）
 function seed(outletId){
   const isCK = outletId==="ck";
@@ -7773,7 +7773,7 @@ function dayViewHTML(sup,month){
 /* ============ 进货单拍照识别（mk94）============
    拍照 → 压缩 → Edge Function invoice-ocr（Claude 读图）→ 人工核对 → 写进「进货单」按日记录。
    识别结果只是「建议」，必须按「写入」才会动数据。 */
-const INV_OCR_URL="";   // 牛室：拍照识别还没在牛室 Supabase 部署（要 API Key），留空 = 隐藏。开通时改回 SUPABASE_URL+"/functions/v1/invoice-ocr"
+const INV_OCR_URL=SUPABASE_URL?(SUPABASE_URL+"/functions/v1/invoice-ocr"):"";
 let _inv=null;
 function invNorm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9一-鿿]+/g,'');}
 function invBigrams(t){const n=invNorm(t),o=new Set();for(let i=0;i<n.length-1;i++)o.add(n.slice(i,i+2));if(n.length===1)o.add(n);return o;}
@@ -7781,7 +7781,7 @@ function invGuess(name,cat){const a=invBigrams(name);if(!a.size)return '';let be
 // —— 入口：底部中间按钮 / 进货单页「拍照识别」。弹出「拍照 / 从相册选」，识别出是哪家供应商后自动跳进去 ——
 function invScan(hintSup){
   const zh=LANG==="zh";
-  if(!INV_OCR_URL)return alert(zh?"拍照识别还没开通（需要先在 Supabase 部署识别功能）":"Invoice scan is not enabled yet");if(!AUTH())return alert(zh?"拍照识别需要登录云端账号后才能用":"Sign in to use invoice scan");
+  if(!AUTH()||!INV_OCR_URL)return alert(zh?"拍照识别需要登录云端账号后才能用":"Sign in to use invoice scan");
   window._invHint=hintSup||'';
   openForm(`<h3>${zh?'识别进货单':'Scan invoice'} <span class="x" onclick="closeM()">×</span></h3>
     <div class="mini" style="margin-bottom:12px;">${zh?'系统会自己认出是哪一家供应商，识别完先让你核对，确认后才写进去。同一张照片不能重复导入。':'The system detects the supplier, you review, then it is saved.'}</div>
