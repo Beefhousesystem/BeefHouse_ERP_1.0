@@ -109,9 +109,9 @@ s = sub1(s, "const SHELF_RULES=[   // [供应商名字的关键字, 默认天数
          "const SHELF_RULES=[   // [供应商名字的关键字, 默认天数]，从上往下第一个对上的算\n"
          "  [/STANDARD FOOD|自助吧台/i,30],[/HNJ|物料/i,180],[/DRAGON TASTE|双龙/i,30],[/VO FON|和丰/i,180],[/SLL SEASONING|广味香/i,180],\n"
          "  [/BAB FOODS|披萨/i,30],[/FUJI|面包/i,3],[/GRAND MELTIQUE|地瓜球/i,30],[/CHONG BROTHERS|冰淇淋/i,90],[/BEST MARKETING|果汁/i,14],[/SAN LIAN|可乐机/i,90],\n")
-# 开销品（明记 mk224）：牛室业主 2026-12-02 决定「洗洁精纸巾」「包装」两家整家算开销（运营开销·耗材），只有餐巾纸/纸巾 tissue 仍算 COGS。
+# 开销品（明记 mk224）：牛室业主 2026-12-02 决定「洗洁精纸巾」「包装」两家整家算开销（运营开销·耗材），只有餐巾纸 POP UP TISSUE 和保鲜膜 HOUSE WRAP 仍算 COGS（SOFT TISSUE 是厕纸＝开销）。
 s = sub1(s, 'const OPEX_SUPPLIERS=["(洗洁精纸巾煤气) Detergent & Tissue& G","Paper Roll"];',
-         'const OPEX_SUPPLIERS=["(洗洁精纸巾煤气) Detergent & Tissue& G","Paper Roll","(洗洁精纸巾) Detergent & Tissue","(包装) Packaging"];\nconst OPEX_COGS_ITEM_RE=/tissue/i;   /* 牛室：这两家里的餐巾纸（POP UP TISSUE、NEW SOFT TISSUE 2PLY）仍算 COGS */')
+         'const OPEX_SUPPLIERS=["(洗洁精纸巾煤气) Detergent & Tissue& G","Paper Roll","(洗洁精纸巾) Detergent & Tissue","(包装) Packaging"];\nconst OPEX_COGS_ITEM_RE=/pop\\s*up\\s*tissue|napkin|house\\s*wrap/i;   /* 牛室：这两家里仍算 COGS 的只有 餐巾纸（POP UP TISSUE）和保鲜膜 HOUSE WRAP；NEW SOFT TISSUE 2PLY 是厕纸＝开销（业主 2026-12-02） */')
 s = sub1(s, "if(!OPEX_SUPPLIERS.includes(r.supplier)&&!OPEX_ITEM_RE.test(n))return null;",
          "if(OPEX_COGS_ITEM_RE.test(n))return null;\n  if(!OPEX_SUPPLIERS.includes(r.supplier)&&!OPEX_ITEM_RE.test(n))return null;")
 # 月份下限：明记 2026-11 起；牛室从 2026-09 开业，旧月份不能被藏起来

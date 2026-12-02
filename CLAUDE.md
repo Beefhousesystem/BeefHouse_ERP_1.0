@@ -971,5 +971,6 @@ where tgrelid='auth.users'::regclass and not t.tgisinternal;
 ### 追加：牛室开销品规则（2026-12-02，BUILD 1202f）
 - 业主批准「整家算开销，只有 napkin tissue 算 COGS」：同步脚本把「(洗洁精纸巾) Detergent & Tissue」「(包装) Packaging」加进 `OPEX_SUPPLIERS`，并加 `OPEX_COGS_ITEM_RE=/tissue/i`（品名含 tissue 的一律仍算 COGS，目前就是「POP UP TISSUE」「NEW SOFT TISSUE 2PLY」）。
 - 12 月起生效（明记 `OPEX_PUR_FROM='2026-12'`，11 月及以前不动）：这两家其余品项（洗碗水、洗手液、清洁剂、垃圾袋、卷袋、保鲜膜 HOUSE WRAP、酒精、毛巾、MULTI FOLD DIPENSER 等）不算进「本月进货」和月末库存值，自动进运营开销「耗材」组（都归在「洗碗水·清洁用品」一格；只有名字含 gas/煤气 的归煤气、含卷纸的归卷纸）。
-- ⚠️ 「NEW SOFT TISSUE 2PLY」我当餐巾纸算 COGS；如果其实是厕纸，要告诉我改成开销。
+- ✅ 业主确认（BUILD 1202g）：「NEW SOFT TISSUE 2PLY」是厕纸＝开销；「HOUSE WRAP」保鲜膜算 COGS。所以这两家里仍算 COGS 的只有 POP UP TISSUE（餐巾纸）和 HOUSE WRAP，规则是 `OPEX_COGS_ITEM_RE=/pop\s*up\s*tissue|napkin|house\s*wrap/i`（脚本里）。
 - 月末盘点里这两家的品项库存值同样不算（12 月起）。
+- 业主 2026-12-02 要求把牛室/明记 ERP 的做法也写进他的「chong-automation-coder」个人 skill（见 `/root/.claude/skills/synced/…/chong-automation-coder/SKILL.md`，同步自 claude.ai，本机改动不保证回写，要去 claude.ai 的 Skills 页面确认）。

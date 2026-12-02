@@ -1557,7 +1557,7 @@ function statusOf(d){if(d<=14)return{t:"健康",e:"Fresh",c:"p-g"};if(d<=30)retu
 function stTxt(s){return LANG==="zh"?s.t:s.e;}
 
 /* ================= 数据种子 ================= */
-const BUILD="1202f";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
+const BUILD="1202g";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
 const SEED_VERSION="bh-master-2026-09-1";  // 版本变更→下次载入自动重置为最新主数据（仅本店云端）
 function seed(outletId){
   const isCK = outletId==="ck";
@@ -5064,7 +5064,7 @@ function opexLogBarHTML(m){
    自动算进运营开销「耗材」组的 煤气 / 洗碗水·清洁用品 / 复印卷纸（显示时现算，不另存，改/删进货自动跟着变）。
    哪些算：整家供应商在 OPEX_SUPPLIERS 里；或品名命中 OPEX_ITEM_RE（别家供应商的煤气、厕纸等）。 */
 const OPEX_SUPPLIERS=["(洗洁精纸巾煤气) Detergent & Tissue& G","Paper Roll","(洗洁精纸巾) Detergent & Tissue","(包装) Packaging"];
-const OPEX_COGS_ITEM_RE=/tissue/i;   /* 牛室：这两家里的餐巾纸（POP UP TISSUE、NEW SOFT TISSUE 2PLY）仍算 COGS */
+const OPEX_COGS_ITEM_RE=/pop\s*up\s*tissue|napkin|house\s*wrap/i;   /* 牛室：这两家里仍算 COGS 的只有 餐巾纸（POP UP TISSUE）和保鲜膜 HOUSE WRAP；NEW SOFT TISSUE 2PLY 是厕纸＝开销（业主 2026-12-02） */
 const OPEX_ITEM_RE=/\bgas\b|煤气|dishwash|bleach|handwash|floor cleaner|table cleaner|detergent|themarl|thermal roll|printer roll|收据卷纸|卷纸|洗碗水|洗洁精|漂白|洗手液|抹地|抹桌|洗衣粉|厕纸|jumbo roll/i;
 const OPEX_PUR_KEYS=['gas','dish','paper'];
 const OPEX_PUR_FROM='2026-12';   /* 业主：11 月的数不要动，从 12 月起才用这个规则 */
