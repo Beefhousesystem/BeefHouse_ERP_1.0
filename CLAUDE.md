@@ -950,7 +950,7 @@ where tgrelid='auth.users'::regclass and not t.tgisinternal;
 - keep-alive 第 20 次运行是在旧提交 `90e097c` 上按「Re-run all jobs」，看不到新增的 Confirm email 步骤是否通过；要在 Actions 页面从 main 重新「Run workflow」才是新版本。
 
 ### 追加：开通进货拍照识别（2026-12-02，BUILD 1202c）
-- 业主在 Anthropic 建了专用 key `beefhouse-erp`（**自定义 1 年到期，约 2027-12，到期前要换**；和明记的 `mengkee-erp` 分开），存进牛室 Supabase Secrets `ANTHROPIC_API_KEY`，部署了 `invoice-ocr`（Verify JWT 关），业主说 5 步都完成（我这边连不上 Supabase，没法自己测 `?health=1`）。
+- 业主在 Anthropic 建了专用 key `beefhouse-erp`（**2027-12-30 下午 5 点到期，到期前要换；业主日历已设 2027-12-16 提醒**；和明记的 `mengkee-erp` 分开），存进牛室 Supabase Secrets `ANTHROPIC_API_KEY`，部署了 `invoice-ocr`（Verify JWT 关），业主说 5 步都完成（我这边连不上 Supabase，没法自己测 `?health=1`）。
 - 同步脚本不再把 `INV_OCR_URL` 留空，网页保持明记原样；`AI_FN_URL`（ask-ai 小助手）仍关闭。
 - 函数只认 `https://beefhousesystem.github.io` 来的请求；牛室真实网址若不同要改函数里的 `ALLOWED_ORIGIN`。
 - 换 key：Anthropic 建新 key → Supabase Secrets 改 `ANTHROPIC_API_KEY` 的值，函数不用重新部署。
@@ -960,3 +960,4 @@ where tgrelid='auth.users'::regclass and not t.tgisinternal;
 - 谁能用（明记原规则）：执行董事、人事经理、运营经理、店面经理、店长、中央经理；厨师长、员工、中央员工看不到。测过 9 岗位 `aiAllowed()` 结果符合。
 - 小助手只看本店汇总数字，不含员工资料/薪资/邮箱；每问一次约 RM0.05–0.15，每人每分钟最多 10 次。
 - 函数同样只认 `https://beefhousesystem.github.io` 来的请求。
+- API key `beefhouse-erp` 确切到期时间：2027-12-30 17:00（业主确认）。拍照识别和牛牛小助手共用这一把；到期前换法见上，换完要记得再设下一年提醒。
