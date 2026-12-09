@@ -144,7 +144,8 @@ must(m, '页头明记 logo 找不到')
 s = s[:m.start()] + '<span class="bh-logo" style="width:34px;height:34px;border-radius:7px;" aria-label="牛室"></span>' + s[m.end():]
 must(not re.search(r'<svg[^>]*aria-label="明记"', s), '还有别的明记 svg logo')
 
-for old, new in [('明记家乡小食店 · Meng Kee', '牛室炙烤牛排 · Beef House'),
+for old, new in [('Restaurant Meng Kee', 'Beef House'),
+                 ('明记家乡小食店 · Meng Kee', '牛室炙烤牛排 · Beef House'),
                  ('明记家乡小食店', '牛室炙烤牛排'),
                  ('Meng Kee Eatery', 'Beef House'),
                  ('Meng Kee Assistant', 'Beef House Assistant'),
@@ -227,9 +228,20 @@ open(f'{BH}/sw.js', 'w', encoding='utf-8').write(sw)
 
 # ---------- i18n.js（越南文/缅甸文词典，词条要跟 index.html 的中文一致）----------
 i18 = open(f'{MK}/i18n.js', encoding='utf-8').read()
-for old, new in [('明记家乡小食店', '牛室炙烤牛排'), ('Meng Kee', 'Beef House'), ('明记小助手', '牛牛小助手'), ('明记', '牛室')]:
+for old, new in [('明记家乡小食店', '牛室炙烤牛排'), ('Meng Kee', 'Beef House'), ('Mengkee', 'Beef House'), ('明记小助手', '牛牛小助手'), ('明记', '牛室')]:
     i18 = i18.replace(old, new)
 open(f'{BH}/i18n.js', 'w', encoding='utf-8').write(i18)
+
+# ---------- i18n-en.js（英文词典，mk276 起；品牌换成牛室，词条要跟 index.html 的中文一致）----------
+en = open(f'{MK}/i18n-en.js', encoding='utf-8').read()
+for old_, new_ in [('Restaurant Meng Kee', 'Beef House'), ('明记家乡小食店', '牛室炙烤牛排'), ('Meng Kee Eatery', 'Beef House'),
+                   ('Meng Kee', 'Beef House'), ('明记小助手', '牛牛小助手'), ('明记', '牛室')]:
+    en = en.replace(old_, new_)
+# 牛室专属词条（牛室蓝主题说明，明记词典里没有）
+BH_EN_ROWS = '["牛室蓝：蓝色为主、白色为辅；清爽、好读","Beef House blue: mainly blue with white accents; clean and easy to read"],\n'
+must(en.count('\n];') == 1, 'i18n-en.js 结尾格式变了')
+en = en.replace('\n];', '\n' + BH_EN_ROWS + '];', 1)
+open(f'{BH}/i18n-en.js', 'w', encoding='utf-8').write(en)
 
 # ---------- 其他文件 ----------
 shutil.copy(f'{MK}/icon-update.png', f'{BH}/icon-update.png')

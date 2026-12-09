@@ -1072,7 +1072,7 @@ html.ui2[data-theme="cn"] .m>button.btn.block.brand{box-shadow:0 -14px 12px 4px 
 <!-- Supabase 云端 SDK（未配置 key 时不影响运行，自动回退本地存储）-->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://cogxtzduusuzjumsdkxy.supabase.co" crossorigin>
-<script>try{var _l=localStorage.getItem("erpLang");if(_l==="vi"||_l==="my")document.write('<script src="i18n.js"><\/script>');}catch(e){}</script>
+<script>try{var _l=localStorage.getItem("erpLang");if(_l==="vi"||_l==="my")document.write('<script src="i18n.js"><\/script>');else if(_l==="en")document.write('<script src="i18n-en.js"><\/script>');}catch(e){}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -1492,29 +1492,38 @@ try{const v=localStorage.getItem('erpLang');if(['zh','en','vi','my'].includes(v)
 LANG=(UILANG==='en')?'en':'zh';
 const TR={map:{},re:null,rules:[],tpl:[]};
 const ZHRE=/[一-鿿]/;
+const TRON=()=>UILANG==='vi'||UILANG==='my'||UILANG==='en';
 function trBuild(){
-  if(UILANG!=='vi'&&UILANG!=='my')return;
-  const ix=UILANG==='vi'?1:2,map={},phr=[];
+  if(!TRON())return;
+  const ix=UILANG==='my'?2:1,map={},phr=[];
   const tpl=[];
-  (window.I18N_ROWS||[]).forEach(r=>{if(!Array.isArray(r)||typeof r[0]!=='string')return;   /* mk238：词典里坏掉的一行跳过，不能让整个 App 白屏 */const v=r[ix];if(!v)return;if(r[0].indexOf('{}')>=0){tpl.push([r[0],v]);return;}map[r[0]]=v;if(r[0].length>=3)phr.push(r[0]);});
+  (UILANG==='en'?(window.I18N_EN_ROWS||[]):(window.I18N_ROWS||[])).forEach(r=>{if(!Array.isArray(r)||typeof r[0]!=='string')return;   /* mk238：词典里坏掉的一行跳过，不能让整个 App 白屏 */const v=r[ix];if(!v)return;if(r[0].indexOf('{}')>=0){tpl.push([r[0],v]);return;}map[r[0]]=v;if(r[0].length>=3)phr.push(r[0]);});
   // 带「{}」的词条＝模板：{} 可以是数字/金额/日期等任意内容，整句匹配
   tpl.sort((a,b)=>b[0].replace(/\{\}/g,'').length-a[0].replace(/\{\}/g,'').length);
   TR.tpl=tpl.map(([k,v])=>[new RegExp('^'+k.split('{}').map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.+?)')+'$'),v]);
   phr.sort((a,b)=>b.length-a.length);
   TR.map=map;TR.re=phr.length?new RegExp(phr.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g'):null;
-  const wd=(window.I18N_WD||{})[UILANG]||[];const wi={日:0,一:1,二:2,三:3,四:4,五:5,六:6};
+  const wd=UILANG==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:((window.I18N_WD||{})[UILANG]||[]);const EM=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const wi={日:0,一:1,二:2,三:3,四:4,五:5,六:6};
   TR.rules=[
-    [/(\d{4})年(\d{1,2})月/g,(m,y,mo,off)=>UILANG==='vi'?`${off===0?'T':'t'}háng ${mo}/${y}`:`${y} ခုနှစ် ${mo} လ`],
-    [/(\d{1,2})月(\d{1,2})日/g,(m,mo,dd)=>UILANG==='vi'?`${dd}/${mo}`:`${mo} လ ${dd} ရက်`],
+    [/(\d{4})年(\d{1,2})月/g,(m,y,mo,off)=>UILANG==='en'?`${EM[mo-1]||mo} ${y}`:UILANG==='vi'?`${off===0?'T':'t'}háng ${mo}/${y}`:`${y} ခုနှစ် ${mo} လ`],
+    [/(\d{1,2})月(\d{1,2})日/g,(m,mo,dd)=>UILANG==='en'?`${dd} ${EM[mo-1]||mo}`:UILANG==='vi'?`${dd}/${mo}`:`${mo} လ ${dd} ရက်`],
     [/周([日一二三四五六])/g,(m,c)=>wd[wi[c]]||m],
-    [/(\d+)\s*天/g,(m,n)=>UILANG==='vi'?`${n} ngày`:`${n} ရက်`]
+    [/(\d+)\s*天/g,(m,n)=>UILANG==='en'?`${n} day${+n===1?'':'s'}`:UILANG==='vi'?`${n} ngày`:`${n} ရက်`]
   ];
 }
+let _trDish={n:-1,m:{}};
+function trDishMap(){ // English mode: dish names are data; show each dish's own English name (from Recipe Costing) instead of the Chinese one
+  try{let n=0;const arr=[];Object.keys(DB||{}).forEach(o=>{const L=DB[o]&&DB[o].dishCosts;if(Array.isArray(L)){n+=L.length;arr.push(L);}});
+    if(n!==_trDish.n){const m={};arr.forEach(L=>L.forEach(x=>{if(x&&x.cn&&x.en&&ZHRE.test(x.cn)&&!ZHRE.test(x.en))m[String(x.cn).trim()]=String(x.en).trim();}));_trDish={n,m};}
+  }catch(e){}
+  return _trDish.m;
+}
 function trText(s){
-  if(UILANG!=='vi'&&UILANG!=='my')return s;
+  if(!TRON())return s;
   if(!s||!ZHRE.test(s))return s;
   const k=s.trim();
   if(TR.map[k]!==undefined)return s.replace(k,TR.map[k]);
+  if(UILANG==='en'){const dm=trDishMap()[k];if(dm)return s.replace(k,dm);}
   if(k.slice(0,2)==='• ')return s.replace(k,'• '+trText(k.slice(2))); // 说明里的圆点句
   for(const [re,v] of TR.tpl){const m=k.match(re);if(m){let i=0;return s.replace(k,v.replace(/\{\}/g,(mm,off)=>{let t=trText(m[++i]);if(UILANG==='vi'&&off>0&&ZHRE.test(m[i])&&/^[A-ZÀ-Ỹ][a-zà-ỹ]/.test(t))t=t[0].toLowerCase()+t.slice(1);return t;}));}}
   let out=s;
@@ -1528,7 +1537,7 @@ function trText(s){
   return out;
 }
 function trNode(root){
-  if(UILANG!=='vi'&&UILANG!=='my')return;if(!root)return;
+  if(!TRON())return;if(!root)return;
   const fixText=n=>{const v=trText(n.nodeValue);if(v!==n.nodeValue){const p=n.parentNode;if(p&&p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',n.nodeValue);n.nodeValue=v;}};   // <option> 的值保持中文原文，存进数据的不是翻译
   if(root.nodeType===3){fixText(root);return;}
   if(root.nodeType!==1&&root.nodeType!==11)return;
@@ -1542,8 +1551,8 @@ function openLangPicker(){
   openForm(`<h3>Language <span class="x" onclick="closeM()">×</span></h3><div style="display:grid;gap:10px;">${L.map(([k,n])=>`<button class="btn ${UILANG===k?'brand':'ghost'} block" onclick="setUILang('${k}')">${n}</button>`).join('')}</div>`);
 }
 (function(){
-  if(UILANG!=='vi'&&UILANG!=='my')return;
-  try{trBuild();}catch(e){console.error('i18n',e);return;}   /* mk238：翻译出错就退回中文，不能白屏 */document.documentElement.lang=UILANG==='vi'?'vi':'my';
+  if(!TRON())return;
+  try{trBuild();}catch(e){console.error('i18n',e);return;}   /* mk238：翻译出错就退回中文，不能白屏 */document.documentElement.lang=UILANG;if(UILANG==='en')document.title='Beef House · Multi-outlet Inventory System';
   const _al=window.alert.bind(window),_co=window.confirm.bind(window),_pr=window.prompt.bind(window);
   window.alert=m=>_al(trText(String(m)));window.confirm=m=>_co(trText(String(m)));window.prompt=(m,dv)=>_pr(trText(String(m)),dv);
   let q=new Set(),tm=0;
@@ -1564,7 +1573,7 @@ function statusOf(d){if(d<=14)return{t:"健康",e:"Fresh",c:"p-g"};if(d<=30)retu
 function stTxt(s){return LANG==="zh"?s.t:s.e;}
 
 /* ================= 数据种子 ================= */
-const BUILD="1209b";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
+const BUILD="1209c";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
 const SEED_VERSION="bh-master-2026-09-1";  // 版本变更→下次载入自动重置为最新主数据（仅本店云端）
 function seed(outletId){
   const isCK = outletId==="ck";
@@ -2064,6 +2073,27 @@ async function cloudCommit(key,val,q,baseOverride){
   throw new Error('conflict');
 }
 let _lsFull=false,_lsDismissed=false;    // 手机本机存储空间满了（写不进 localStorage）；每次登录期间只提醒一次
+/* 云端模式的「离线复印本」放 IndexedDB（独立库 erpCache），不再塞进只有约 5MB 的 localStorage（mk275）。
+   云端才是正本；这里只在断网/读云端失败时当后备。IndexedDB 用不了就不留复印本（不影响云端，也不会再弹「备份空间满了」）。 */
+const LC={mem:new Map(),sched:new Set(),q:Promise.resolve(),db:null,bad:false,
+  open(){return this.db||(this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('erpCache',1);r.onupgradeneeded=()=>{r.result.createObjectStore('c');};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}}));},
+  _run(fn){const p=this.q.then(()=>this.open()).then(fn);this.q=p.catch(()=>{});return p;},
+  put(key,str){this.mem.set(key,str);if(this.bad||this.sched.has(key))return;this.sched.add(key);
+    this._run(db=>{this.sched.delete(key);const v=this.mem.get(key);if(v===undefined)return;return new Promise((res,rej)=>{const t=db.transaction('c','readwrite');t.objectStore('c').put(v,key);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);});}).catch(()=>{this.sched.delete(key);this.bad=true;});},
+  async get(key){if(this.mem.has(key))return this.mem.get(key);
+    if(!this.bad){try{const v=await this._run(db=>new Promise(res=>{const r=db.transaction('c','readonly').objectStore('c').get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>res(undefined);}));if(typeof v==='string'){this.mem.set(key,v);return v;}}catch(e){this.bad=true;}}
+    try{return localStorage.getItem(key);}catch(e){return null;}},   // 还没搬走的旧复印本
+  del(key){this.mem.delete(key);if(this.bad)return;this._run(db=>new Promise(res=>{const t=db.transaction('c','readwrite');t.objectStore('c').delete(key);t.oncomplete=()=>res();t.onerror=()=>res();t.onabort=()=>res();})).catch(()=>{});},
+  delMatch(re){[...this.mem.keys()].forEach(k=>{if(re.test(k))this.mem.delete(k);});if(this.bad)return;
+    this._run(db=>new Promise(res=>{const t=db.transaction('c','readwrite');const st=t.objectStore('c');const r=st.getAllKeys();r.onsuccess=()=>{(r.result||[]).forEach(k=>{if(re.test(String(k)))st.delete(k);});};t.oncomplete=()=>res();t.onerror=()=>res();t.onabort=()=>res();})).catch(()=>{});},
+  async migrateLegacy(){ // 登录后一次性：把 localStorage 里旧的大份复印本搬进 IndexedDB 再清掉（还有没存完的暂存标记的不碰）
+    try{await this.open();}catch(e){this.bad=true;return;}
+    let ks=[];try{ks=Object.keys(localStorage).filter(k=>/^erpv2:/.test(k));}catch(e){return;}
+    for(const k of ks){try{if(localStorage.getItem('erpPending:'+k)!==null)continue;const v=localStorage.getItem(k);if(v!=null&&!this.mem.has(k))this.put(k,v);}catch(e){}}
+    try{await this.q;}catch(e){}
+    if(this.bad)return;
+    for(const k of ks){try{if(localStorage.getItem('erpPending:'+k)!==null)continue;localStorage.removeItem(k);}catch(e){}}
+  }};
 const _PEND={chain:{},latest:{},fail:new Set(),db:null};
 /* 没存上云端的改动：放进 IndexedDB（空间比 localStorage 大得多）。排队时就先记一份，存上云端才删；这样「正在存的时候被划掉 App」也不会丢。
    记录编号＝账号|key：共用手机上，别人的暂存不会被覆盖或删除。IndexedDB 用不了时退到 localStorage 小记录；两边都不行就在红条上明说。 */
@@ -2185,13 +2215,14 @@ const Store={
     if(CLOUD){
       try{const {data,error}=await _sb.from(CLOUD_TABLE).select('value').eq('key',key).maybeSingle();
         if(error)throw error;
-        if(data){try{localStorage.setItem(key,JSON.stringify(data.value));}catch(_){if(!_lsDismissed)_lsFull=true;}if(MERGE_KEY.test(key)){const q=_cloudWrites[key];if(!(q&&(q.running||q.pending!=null)))_base[key]=data.value;}return {value:JSON.stringify(data.value)};}
+        if(data){const sv=JSON.stringify(data.value);LC.put(key,sv);if(MERGE_KEY.test(key)){const q=_cloudWrites[key];if(!(q&&(q.running||q.pending!=null)))_base[key]=data.value;}return {value:sv};}
       }catch(e){/* 落到本地读取 */}
     }
+    if(CLOUD){const v=await LC.get(key);return v?{value:v}:null;}
     try{const v=localStorage.getItem(key);return v?{value:v}:null;}catch(e){return null;}
   },
   async set(key,val){
-    try{localStorage.setItem(key,val);}catch(e){if(!_lsDismissed)_lsFull=true;try{updateSyncBar();}catch(_){}}   // 先本地保存：界面立即可刷新（空间满了会在顶部提示，不再静默）
+    if(CLOUD)LC.put(key,val);else try{localStorage.setItem(key,val);}catch(e){if(!_lsDismissed)_lsFull=true;try{updateSyncBar();}catch(_){}}   // 先本地保存：界面立即可刷新（空间满了会在顶部提示，不再静默）
     if(CLOUD)queueCloudWrite(key,val);              // 云端后台异步同步：不阻塞界面
     return true;
   }
@@ -2601,14 +2632,14 @@ async function payFetch(key){ // {ok,val}：ok:false = 网络/权限出错，绝
   if(CLOUD&&_sb){
     try{const {data,error}=await _sb.from(CLOUD_TABLE).select('value').eq('key',key).maybeSingle();
       if(error)return {ok:false};
-      if(data){try{localStorage.setItem(key,JSON.stringify(data.value));}catch(_){}if(MERGE_KEY.test(key)){const q=_cloudWrites[key];if(!(q&&(q.running||q.pending!=null)))_base[key]=data.value;}return {ok:true,val:JSON.parse(JSON.stringify(data.value))};}   // 回传一份拷贝：基准(_base)里留的那份不能和内存里正在改的是同一个对象，否则合并会以为「我没改过」
+      if(data){LC.put(key,JSON.stringify(data.value));if(MERGE_KEY.test(key)){const q=_cloudWrites[key];if(!(q&&(q.running||q.pending!=null)))_base[key]=data.value;}return {ok:true,val:JSON.parse(JSON.stringify(data.value))};}   // 回传一份拷贝：基准(_base)里留的那份不能和内存里正在改的是同一个对象，否则合并会以为「我没改过」
       return {ok:true,val:null};
     }catch(e){return {ok:false};}
   }
   try{const v=localStorage.getItem(key);return {ok:true,val:v?JSON.parse(v):null};}catch(e){return {ok:true,val:null};}
 }
 async function payWriteNow(key,obj){ // 迁移用：云端确认写成功才算数
-  try{localStorage.setItem(key,JSON.stringify(obj));}catch(e){}
+  if(CLOUD)LC.put(key,JSON.stringify(obj));else try{localStorage.setItem(key,JSON.stringify(obj));}catch(e){}
   if(CLOUD&&_sb){try{const {error}=await _sb.from(CLOUD_TABLE).upsert({key,value:obj,updated_at:new Date().toISOString()},{onConflict:'key'});return !error;}catch(e){return false;}}
   return true;
 }
@@ -6368,6 +6399,7 @@ function xferCanWithdraw(r){return !!r&&(r.status==='pending'||r.status==='rejec
 function xferPendingForMe(){return isAgg()?[]:XREQ.filter(r=>r.status==='pending'&&r.counter===curOutlet);}
 async function cloudDeleteNow(key){
   try{localStorage.removeItem(key);}catch(e){}
+  if(CLOUD)LC.del(key);
   if(CLOUD&&_sb){try{const {error}=await _sb.from(CLOUD_TABLE).delete().eq('key',key);return !error;}catch(e){return false;}}
   return true;
 }
@@ -6563,11 +6595,12 @@ async function withdrawXreq(id){
 function clearSession(){ // 换人登录/退出时：内存里和本机缓存里不留上一位的数据（尤其薪资）
   try{dropWriteQueues();}catch(e){}
   try{_base={};DB={};PAY_LOADED.clear();PAY_STRIP.clear();PII_LOADED.clear();PII_STRIP.clear();FIN_LOADED.clear();FIN_STRIP.clear();_finNoted=false;CKO={};CKO_FAILED=false;_aggCache=null;XREQ=[];_xreqSig='';_xferInboxOpen=false;if(_xreqPollT){clearInterval(_xreqPollT);_xreqPollT=null;}}catch(e){}
-  try{if(CLOUD){Object.keys(localStorage).filter(k=>k.indexOf('erpv2:payroll:')===0||k.indexOf('erpv2:pii:')===0||k.indexOf('erpv2:fin:')===0||k.indexOf('erpv2:req:')===0).forEach(k=>localStorage.removeItem(k));}}catch(e){}
+  try{if(CLOUD){Object.keys(localStorage).filter(k=>k.indexOf('erpv2:payroll:')===0||k.indexOf('erpv2:pii:')===0||k.indexOf('erpv2:fin:')===0||k.indexOf('erpv2:req:')===0).forEach(k=>localStorage.removeItem(k));LC.delMatch(/^erpv2:(payroll:|pii:|fin:|req:)/);}}catch(e){}
 }
 async function loadDB(){
   clearSession();
   try{await resumePending();}catch(e){}
+  if(CLOUD){try{await LC.migrateLegacy();}catch(e){}}   // 旧的大份本机复印本搬进 IndexedDB（必须在 resumePending 之后）
   try{const _t=document.querySelector('.top'),_h=document.getElementById('pageHost');if(_h&&_t&&_t.style.display!=='none')_h.innerHTML=skelHTML();}catch(e){}
   const pOrders=(typeof loadOrders==='function')?Promise.resolve().then(()=>loadOrders()).catch(()=>{}):Promise.resolve();   // 订单列表和各分店同时去读，不排队
   const dirty=new Set();const mine=myOutlets();   // 只载入自己能碰的分店
@@ -9828,7 +9861,7 @@ function invoiceHTML(o){
   const body=rows.map((r,i)=>{const q=+r.q||0,p=+r.price||0;return `<tr><td class="c">${i+1}</td><td>${oEsc(r.d||'').replace(/\n/g,'<br>')}</td><td class="c">${oEsc(r.q)}</td><td class="c">${p?money(p):'-'}</td><td class="c">${p?money(q*p):'-'}</td></tr>`;}).join('')||`<tr><td colspan="5" class="c" style="color:#888;">—</td></tr>`;
   return `<div id="invoiceDoc">
     <div class="inv-head">
-      <div><div class="inv-co">牛室炙烤牛排 · Beef House</div><div class="inv-sub">${zh?'订货单 / PURCHASE ORDER':'PURCHASE ORDER'}</div></div>
+      <div><div class="inv-co">${zh?'牛室炙烤牛排 · Beef House':'Beef House'}</div><div class="inv-sub">${zh?'订货单 / PURCHASE ORDER':'PURCHASE ORDER'}</div></div>
       <div class="inv-meta"><div><b>No.</b> ${oEsc(o.invoiceNo||'-')}</div><div><b>${zh?'日期':'Date'}:</b> ${dstr}</div></div>
     </div>
     <div class="inv-info">
