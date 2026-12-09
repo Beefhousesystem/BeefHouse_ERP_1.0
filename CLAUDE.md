@@ -974,3 +974,14 @@ where tgrelid='auth.users'::regclass and not t.tgisinternal;
 - ✅ 业主确认（BUILD 1202g）：「NEW SOFT TISSUE 2PLY」是厕纸＝开销；「HOUSE WRAP」保鲜膜算 COGS。所以这两家里仍算 COGS 的只有 POP UP TISSUE（餐巾纸）和 HOUSE WRAP，规则是 `OPEX_COGS_ITEM_RE=/pop\s*up\s*tissue|napkin|house\s*wrap/i`（脚本里）。
 - 月末盘点里这两家的品项库存值同样不算（12 月起）。
 - 业主 2026-12-02 要求把牛室/明记 ERP 的做法也写进他的「chong-automation-coder」个人 skill（见 `/root/.claude/skills/synced/…/chong-automation-coder/SKILL.md`，同步自 claude.ai，本机改动不保证回写，要去 claude.ai 的 Skills 页面确认）。
+
+## 同步明记 mk227–mk274（2026-12-09，BUILD 1209a）
+- 只有网页改动（`index.html`/`i18n.js`/`sw.js`），**没有 SQL、没有云函数改动**。明记这批 48 个提交，带过来的通用功能：运营开销记录新增「支粮」（只记录不算开销）、利润大盘「人工与耗材占比」、全部分店（总和）逐店加总、图表柱子点/指会弹出数字、打开 App 回到上一次的分店和页面、利润大盘长说明可折叠、供应商品项「改名/删除」图标（店长以上）、供应商列表加月份标签和每月总额、进货单选月份不再跳回 12 月、库存品项改名/新增不再掉进「其他」、月度核算不含 SST + 每间店可设不收 SST、导入月末盘点（小单位行用 Excel 合计）、开销品进月末盘点但算运营开销、越南文/缅甸文补译并修白屏、员工操作监察手机卡片和岗位显示。
+- **⚠️ 同步脚本停下了一次**：明记 mk246 把 `opexPurKey` 改成「餐巾纸一律算食材」并新增 `isOpexSupplier()`，牛室「开销品」补丁（`OPEX_COGS_ITEM_RE` 前置那一行）要对着新写法 `if(!isOpexSupplier(r.supplier)&&…` 改。已调，业主之前定的规则不变（洗洁精纸巾、包装两家算开销；仅 POP UP TISSUE、HOUSE WRAP 算 COGS）。
+- **⚠️ 明记这批又带了一堆「写死给明记各店」的一次性导入/推广，牛室 b1（Setapak）绝不能套用，脚本「2b」段新增关闭**（每处刚好 1 处）：
+  1. `okrPurOnce`（OKR=b1 的 11 月进货单 1,134 笔、先撤 10 月）、`papaPurOnce`/`papaMeOnce`（PAPA=b2）、`pjMeOnce`/`pjPurOnce`（PJ=b3）：函数开头加 `if(true)return false;`——**最危险的是 `okrPurOnce`，不关的话执行董事一登录就会把 OKR 的进货单写进牛室 b1**；
+  2. mk244 把 `applyCatalogAdd1`（OKR 业主清单的供应商/品项、Napkin 等）推广到所有分店：条件改成 `if(false)`（以前靠 `CATALOG_ADD1.outlets=[]`，mk244 起不再看 outlets）；
+  3. 前面 mk192–223 的关闭（`applyPosDishes1/2`、`dishSortAll`、`MONTH_FLOOR='2026-09'`）仍有效；mk230 `menuPriceOnce`、mk231/233 `dishMerge3/4Once` 都要 `_posDish1` 才跑，所以自然不跑。
+  - `supMergeOnce`（mk260，合并「(洗洁精纸巾煤气)」重复供应商）没关：牛室供应商标签是「洗洁精纸巾」（没有「煤气」），它会直接标记完成、不改任何东西。
+  - **以后每次同步前**：grep `Once(oid)`、`oid!=='b`、`outlets:`，凡是写死分店号或「所有分店」的一次性导入/推广，先确认牛室 b1 不会被套用。
+- 测试：语法检查；9 岗位 × 每页 × 桌面/手机共 246 页无报错；本机载入牛室 b1：菜品 21 道、没有 Napkin 新品项、`_posDish1`/`_catAdd1` 没设、月份下限 2026-09、进货单 0 笔（没被导入）、开销品供应商＝包装 + 洗洁精纸巾；越南文/缅甸文打开不白屏。残留明记字串 0。

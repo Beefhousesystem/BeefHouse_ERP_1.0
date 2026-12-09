@@ -103,6 +103,11 @@ s = sub1(s, "if(oid!=='ck'){if(applyPosDishes1(data))ch=true;", "if(false){if(ap
 s = sub1(s, "const CATALOG_ADD1={outlets:['b1'],", "const CATALOG_ADD1={outlets:[],")                         # OKR 业主清单的供应商/品项不加
 s = sub1(s, "function dishSortAll(list){", "function dishSortAll(list){if(true)return false;")             # 菜品按鱼/啦啦/苏东排序是明记的菜；牛室不动顺序
 # 菜品合并(dishMergeRun)要 _posDish1 才会跑，上面关掉后自然不跑，不用再改
+# 明记 mk244–mk264：写死给明记各店的「一次性导入/推广」，牛室一律关掉（牛室 b1 是 Setapak，不是 OKR；2026-12-09）
+for fn in ['okrPurOnce','papaPurOnce','papaMeOnce','pjMeOnce','pjPurOnce']:      # 业主 Excel 的进货单/盘点导入（OKR=b1、PAPA=b2、PJ=b3）
+    s = sub1(s, f"function {fn}(oid){{", f"function {fn}(oid){{if(true)return false;")
+s = sub1(s, "if(oid&&oid!=='ck'&&oid!=='all'&&data._catAdd1!==1&&typeof meiKey==='function')", "if(false)")   # mk244：OKR 业主清单的供应商/品项推广到所有分店 → 牛室不加
+
 # 有效期默认保质天数：明记的规则只认明记的供应商名字，牛室另有 12 家默认 0（不追踪）。业主 2026-12-02 要求设好默认值（之后可在「(有效期)管理」按供应商/品项改，改了的优先）。
 # 放在 SHELF_RULES 最前面；包装/洗洁精纸巾不是食物，仍是 0。
 s = sub1(s, "const SHELF_RULES=[   // [供应商名字的关键字, 默认天数]，从上往下第一个对上的算\n",
@@ -112,8 +117,8 @@ s = sub1(s, "const SHELF_RULES=[   // [供应商名字的关键字, 默认天数
 # 开销品（明记 mk224）：牛室业主 2026-12-02 决定「洗洁精纸巾」「包装」两家整家算开销（运营开销·耗材），只有餐巾纸 POP UP TISSUE 和保鲜膜 HOUSE WRAP 仍算 COGS（SOFT TISSUE 是厕纸＝开销）。
 s = sub1(s, 'const OPEX_SUPPLIERS=["(洗洁精纸巾煤气) Detergent & Tissue& G","Paper Roll"];',
          'const OPEX_SUPPLIERS=["(洗洁精纸巾煤气) Detergent & Tissue& G","Paper Roll","(洗洁精纸巾) Detergent & Tissue","(包装) Packaging"];\nconst OPEX_COGS_ITEM_RE=/pop\\s*up\\s*tissue|napkin|house\\s*wrap/i;   /* 牛室：这两家里仍算 COGS 的只有 餐巾纸（POP UP TISSUE）和保鲜膜 HOUSE WRAP；NEW SOFT TISSUE 2PLY 是厕纸＝开销（业主 2026-12-02） */')
-s = sub1(s, "if(!OPEX_SUPPLIERS.includes(r.supplier)&&!OPEX_ITEM_RE.test(n))return null;",
-         "if(OPEX_COGS_ITEM_RE.test(n))return null;\n  if(!OPEX_SUPPLIERS.includes(r.supplier)&&!OPEX_ITEM_RE.test(n))return null;")
+s = sub1(s, "if(!isOpexSupplier(r.supplier)&&!OPEX_ITEM_RE.test(n))return null;",
+         "if(OPEX_COGS_ITEM_RE.test(n))return null;\n  if(!isOpexSupplier(r.supplier)&&!OPEX_ITEM_RE.test(n))return null;")
 # 月份下限：明记 2026-11 起；牛室从 2026-09 开业，旧月份不能被藏起来
 s = sub1(s, "const MONTH_FLOOR='2026-11';", "const MONTH_FLOOR='2026-09';")
 
