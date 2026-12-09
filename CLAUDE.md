@@ -29,7 +29,7 @@
 - 新增的（明记有的）：效期管理、温度检查、批量操作、跨店调拨申请制（`erpv2:req:*`）、中央订货表独立 key（`erpv2:ckorder`）、越南文/缅甸文（`i18n.js`）、一天四次打卡、各分店排行、通知中心、菜单工程等，详见明记仓库 CLAUDE.md。
 
 ### 版本 / 部署
-- **当前版本 `BUILD="1202d"`**（同步到明记 `1111mk223`，commit `1e704f3`，2026-12-02），`sw.js` 的 `SW_VERSION` 同步（脚本会一起改）。以后格式照旧 `MMDD` + 字母。
+- **当前版本 `BUILD="1209a"`**（同步到明记 `1111mk274`，commit `e06537a`，2026-12-09），`sw.js` 的 `SW_VERSION` 同步（脚本会一起改）。以后格式照旧 `MMDD` + 字母。
 - GitHub Pages，**直接推 `main` 就上线**。牛室网址业主推测是 `https://beefhousesystem.github.io/BeefHouse_ERP_1.0/`，**还没确认**（推送函数的 `ALLOWED_ORIGINS` 和 `notify-update.yml` 都用这个）。
 - 流程：同步/改脚本 → 语法检查（`node --check sw.js i18n.js` + 抽出 `<script>` 跑 `new Function`）→ Playwright 测（每个岗位每一页都打开一次，桌面 1400×900 + 手机 393×852）→ 中文提交 → 推 `main` → 本文件按日期追加一条。
 
