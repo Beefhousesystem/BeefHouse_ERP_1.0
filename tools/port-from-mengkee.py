@@ -108,6 +108,9 @@ for fn in ['okrPurOnce','papaPurOnce','papaMeOnce','pjMeOnce','pjPurOnce']:     
     s = sub1(s, f"function {fn}(oid){{", f"function {fn}(oid){{if(true)return false;")
 s = sub1(s, "if(oid&&oid!=='ck'&&oid!=='all'&&data._catAdd1!==1&&typeof meiKey==='function')", "if(false)")   # mk244：OKR 业主清单的供应商/品项推广到所有分店 → 牛室不加
 
+# SST：明记 mk236 默认「除了 PAPA(b2) 都收 SST」；牛室不收 SST（业主 2026-12-09）→ 默认不收（d().sst 手动设了 true/false 的仍然优先）
+s = sub1(s, "if(b&&typeof b.sst==='boolean')return b.sst;return oid!=='b2';}", "if(b&&typeof b.sst==='boolean')return b.sst;return false;}")
+
 # 有效期默认保质天数：明记的规则只认明记的供应商名字，牛室另有 12 家默认 0（不追踪）。业主 2026-12-02 要求设好默认值（之后可在「(有效期)管理」按供应商/品项改，改了的优先）。
 # 放在 SHELF_RULES 最前面；包装/洗洁精纸巾不是食物，仍是 0。
 s = sub1(s, "const SHELF_RULES=[   // [供应商名字的关键字, 默认天数]，从上往下第一个对上的算\n",

@@ -1564,7 +1564,7 @@ function statusOf(d){if(d<=14)return{t:"健康",e:"Fresh",c:"p-g"};if(d<=30)retu
 function stTxt(s){return LANG==="zh"?s.t:s.e;}
 
 /* ================= 数据种子 ================= */
-const BUILD="1209a";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
+const BUILD="1209b";  // 版本标记：页面右上/网格提示可见，用来确认已载入最新版
 const SEED_VERSION="bh-master-2026-09-1";  // 版本变更→下次载入自动重置为最新主数据（仅本店云端）
 function seed(outletId){
   const isCK = outletId==="ck";
@@ -7004,7 +7004,7 @@ function outletRevenue(id){const b=DB[id];if(!b)return 0;
 function revenueSrc(){return revManualNet(costMonth)>0?'manual':(monthSales(costMonth).length?'pos':'none');}
 /* mk236：每间店有没有收 SST（业主：没收的就跟着没有）。PAPA（b2）不收，其他店默认收；运营经理以上在利润大盘「SST」卡片可改（d().sst）。
    只影响显示（含税数、SST 代收）；净营业额算法不变：菜价存「菜单价×1.06」，÷1.06 就是菜单价×份数＝实收（不收 SST 的店也对）。 */
-function hasSST(oid){oid=oid||curOutlet;const b=DB[oid];if(b&&typeof b.sst==='boolean')return b.sst;return oid!=='b2';}
+function hasSST(oid){oid=oid||curOutlet;const b=DB[oid];if(b&&typeof b.sst==='boolean')return b.sst;return false;}
 async function toggleSST(){if(!canEditTarget()||isAgg())return;const on=hasSST();const nm=(OUTLETS.find(o=>o.id===curOutlet)||{}).name||curOutlet;
   if(!confirm(on?`把「${nm}」设成「不收 SST」？\n利润大盘不再显示含税数和 SST 代收（净营业额不变）。`:`把「${nm}」设成「有收 SST 6%」？`))return;
   d().sst=!on;auditLog("设定是否收 SST",nm,on?"收 SST":"不收",on?"不收":"收 SST");await save();render();}
